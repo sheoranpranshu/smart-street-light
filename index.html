@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Street Light</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<style>
+:root{--sans:"Barlow","Bahnschrift","DIN Alternate","Segoe UI",system-ui,sans-serif;--cond:"Barlow Condensed","Bahnschrift","Arial Narrow",var(--sans)}
+body[data-theme=day]{color-scheme:light;--bg:#e8edf3;--panel:#fff;--soft:#f2f5f9;--ink:#0e1a2b;--mute:#586a7f;--line:#d2dbe5;--lamp:#b85f00;--ok:#0b7a55;--okink:#fff;--err:#b42318;--warn:#a85a00;--demo:#6a3fc2;--dim:#3f6fb5;--max:#c2410c;--btn:#0e1a2b;--btnink:#fff}
+body[data-theme=night]{color-scheme:dark;--bg:#060a13;--panel:#0d1422;--soft:#111b2e;--ink:#e9eef6;--mute:#8b99ae;--line:#1c273b;--lamp:#ffb938;--ok:#3ddc97;--okink:#04180f;--err:#ff8576;--warn:#fbbf24;--demo:#b99cff;--dim:#7fa8ee;--max:#ff7a45;--btn:#ffb938;--btnink:#1b1200}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--sans);transition:background-color .9s,color .9s}
+.app{max-width:1200px;margin:0 auto;padding:18px 20px 28px}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px 20px;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:36px;height:36px;color:var(--lamp);transition:color .9s}
+h1{font:600 1.6rem/1.05 var(--cond);margin:0}
+.brand p{margin:3px 0 0;color:var(--mute);font-size:.88rem}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 10px;border:1px solid var(--line);background:var(--panel);border-radius:999px;font-weight:600;font-size:.88rem;transition:background-color .9s,border-color .9s}
+.pill svg{width:18px;height:18px}
+body[data-theme=day] .moon,body[data-theme=night] .sun{display:none}
+.sun{color:#e08700}.moon{color:#cdd9f2}
+.conn{display:inline-flex;align-items:center;gap:7px;font-size:.85rem;color:var(--mute)}
+.conn i{width:8px;height:8px;border-radius:50%;background:var(--warn)}
+.conn[data-k=ok] i{background:var(--ok)}.conn[data-k=err] i{background:var(--err)}.conn[data-k=demo] i{background:var(--demo)}
+button{font:600 .88rem var(--sans);border-radius:6px;padding:8px 14px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--ink)}
+button:hover{border-color:var(--mute)}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
+#bConn{background:var(--btn);color:var(--btnink);border-color:transparent}
+#bConn.on{background:transparent;color:var(--err);border-color:var(--err)}
+#bDemo.on{border-color:var(--demo);color:var(--demo)}
+.scene,.figs,.panel,details{background:var(--panel);border:1px solid var(--line);border-radius:12px;transition:background-color .9s,border-color .9s}
+.scene{overflow:hidden;margin-bottom:16px}
+.sh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:12px 16px;min-height:54px}
+h2{font:600 1.1rem/1.1 var(--cond);margin:0}
+#notice{flex:1;min-width:160px;color:var(--warn);font-weight:600;font-size:.85rem}
+#demoBar{display:none;gap:6px;flex-wrap:wrap}#demoBar.show{display:flex}
+#demoBar button{font-size:.8rem;padding:5px 10px}
+canvas{display:block;width:100%;height:clamp(230px,30vw,300px)}
+.figs{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:16px}
+.figs>div{padding:14px 18px;border-left:1px solid var(--line)}
+.figs>div:first-child{border-left:0}
+.figs span{display:block;color:var(--mute);font-size:.85rem}
+.figs b{display:block;font:600 3.1rem/1 var(--cond);margin:4px 0 3px}
+.figs em{font-style:normal;font-size:.85rem;color:var(--lamp)}
+.grid2{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+.panel{padding:14px 18px 10px}
+.panel h2{margin-bottom:8px}
+.lamp,.gate{padding:11px 0;border-top:1px solid var(--line)}
+.lamp:first-child,.gate:first-child{border-top:0}
+.lt,.gate{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+b{font-weight:600}
+.pin{margin-left:8px;color:var(--mute);font-size:.82rem;font-weight:500}
+small{display:block;color:var(--mute);font-size:.82rem}
+[data-s="0"]{--c:var(--mute)}[data-s="1"]{--c:var(--dim)}[data-s="2"]{--c:var(--lamp)}[data-s="3"]{--c:var(--max)}
+.lt em{font-style:normal;font-weight:600;font-size:.88rem;color:var(--c)}
+.mrow{display:flex;align-items:center;gap:12px;margin-top:9px}
+.meter{position:relative;flex:1;height:10px;border-radius:5px;background:var(--soft);border:1px solid var(--line)}
+.fill{height:100%;width:0;border-radius:5px;background:var(--c)}
+.meter i{position:absolute;top:-4px;bottom:-4px;width:1px;background:var(--mute);opacity:.55}
+.val{font:600 1.05rem var(--cond);min-width:104px;text-align:right}
+.legend{margin:2px 0 6px;color:var(--mute);font-size:.82rem;max-width:62ch}
+.gs{text-align:right}
+.tag{display:inline-block;font-size:.82rem;font-weight:600;padding:2px 11px;border-radius:999px;background:var(--soft);color:var(--mute)}
+.tag.hit{background:var(--ok);color:var(--okink)}
+details{margin-top:16px;padding:12px 18px}
+summary{cursor:pointer;font-weight:600}
+#log{height:140px;overflow:auto;margin:10px 0 0;padding:8px 10px;background:var(--soft);border-radius:8px;font:.78rem/1.5 Consolas,"SF Mono",Menlo,monospace;white-space:pre-wrap}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}.figs{grid-template-columns:1fr 1fr}.figs>div:nth-child(3){border-left:0}.figs>div:nth-child(n+3){border-top:1px solid var(--line)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body data-theme="day">
+<div class="app">
+<header class="bar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 29V9a5 5 0 0 1 5-5h8"/><path d="M17 11h10l-2.5 6h-5z" fill="currentColor"/></svg>
+    <div><h1>Smart Street Light</h1><p>Lamps that brighten ahead of every car</p></div>
+  </div>
+  <div class="ctl">
+    <span class="pill" id="mode"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg><svg class="moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span id="modeTxt">Day, lights off</span></span>
+    <span class="conn" id="conn" data-k="warn"><i></i><span id="status">Not connected</span></span>
+    <button id="bDemo">Demo mode</button>
+    <button id="bConn">Connect Arduino</button>
+  </div>
+</header>
+
+<section class="scene">
+  <div class="sh">
+    <h2>Live road, traffic moves left to right</h2>
+    <span id="notice" role="status"></span>
+    <div id="demoBar">
+      <button data-d="n">Switch day or night</button>
+      <button data-d="0">Car at IR1</button>
+      <button data-d="1">Car at IR2</button>
+      <button data-d="2">Car at IR3</button>
+    </div>
+  </div>
+  <canvas id="cv" aria-label="Road with three street lamps and three IR sensors"></canvas>
+</section>
+
+<section class="figs" aria-label="Traffic summary">
+  <div><span>Cars on the road</span><b id="sAct">0</b><em id="sActSub">Quiet road</em></div>
+  <div><span>Segment A, IR1 to IR2</span><b id="sA">0</b><em>Lights poles 1 and 2</em></div>
+  <div><span>Segment B, IR2 to IR3</span><b id="sB">0</b><em>Lights poles 2 and 3</em></div>
+  <div><span>Cars entered</span><b id="sT">0</b><em>This session</em></div>
+</section>
+
+<section class="grid2">
+  <div class="panel">
+    <h2>Lamps</h2>
+    <div id="poles"></div>
+    <p class="legend">The two notches mark the dim level (10%) and the car level (47%). Three cars on the road take every lamp to 100%.</p>
+  </div>
+  <div class="panel">
+    <h2>Sensors</h2>
+    <div id="irs"></div>
+  </div>
+</section>
+
+<details>
+  <summary>Serial log</summary>
+  <pre id="log"></pre>
+</details>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const S = { night:false, a:0, b:0, total:0, pwm:[0,0,0], disp:[0,0,0], flash:[0,0,0], hits:[0,0,0] };
+let demo=false, port=null, reader=null, piped=null, lastKey=null;
+
+// ---------- build static rows ----------
+const polePins=["D9","D10","D11"], poleZone=["Watches segment A","Watches segments A and B","Watches segment B"];
+$("poles").innerHTML=polePins.map((d,i)=>`<div class="lamp"><div class="lt"><div><b>Pole ${i+1}</b><span class="pin">${d}</span><small>${poleZone[i]}</small></div><em id="pl${i}" data-s="0">Off</em></div><div class="mrow"><div class="meter"><div class="fill" id="pf${i}" data-s="0"></div><i style="left:9.8%"></i><i style="left:47%"></i></div><span class="val" id="pv${i}">0%</span></div></div>`).join("");
+const gates=[["IR1","D2","Entry: adds a car to segment A"],["IR2","D3","Middle: moves a car from A to B"],["IR3","D4","Exit: clears a car from segment B"]];
+$("irs").innerHTML=gates.map((g,i)=>`<div class="gate"><div><b>${g[0]}</b><span class="pin">${g[1]}</span><small>${g[2]}</small></div><div class="gs"><span class="tag" id="it${i}">Clear</span><small id="ic${i}">0 triggers</small></div></div>`).join("");
+
+// ---------- log ----------
+function log(m){
+  const el=$("log"), t=new Date().toTimeString().slice(0,8);
+  el.textContent += `[${t}] ${m}\n`;
+  const lines=el.textContent.split("\n"); if(lines.length>200) el.textContent=lines.slice(-150).join("\n");
+  el.scrollTop=el.scrollHeight;
+}
+function setStatus(t,c){ $("status").textContent=t; $("conn").dataset.k=({"#4ade80":"ok","#f87171":"err","#c084fc":"demo"})[c]||"warn"; }
+
+// ---------- serial line parser (same format as the Python GUI) ----------
+const STATUS = /^(NIGHT|DAY)\s*\|\s*A=(\d+)\s+B=(\d+)\s*\|\s*PWM:\s*(\d+),\s*(\d+),\s*(\d+)$/;
+const IRRE   = /^IR([123])\s*->\s*A=(\d+)\s+B=(\d+)$/;
+function handle(line){
+  let m=STATUS.exec(line);
+  if(m){
+    S.night=m[1]==="NIGHT"; S.a=+m[2]; S.b=+m[3]; S.pwm=[+m[4],+m[5],+m[6]];
+    const key=m[1]+m[2]+"/"+m[3];
+    if(key!==lastKey){ lastKey=key; log(line); }
+    return;
+  }
+  log(line);
+  if(line==="-> NIGHT"){ S.night=true; return; }
+  if(line==="-> DAY"){ S.night=false; S.a=S.b=0; return; }
+  m=IRRE.exec(line);
+  if(m){
+    const i=+m[1]-1; S.a=+m[2]; S.b=+m[3];
+    S.flash[i]=performance.now()+1000; S.hits[i]++;
+    if(i===0) S.total++;
+    return;
+  }
+  if(line.includes("(IR1 missed, assumed)")){ S.total++; notice("IR1 missed: the car was counted at IR2"); }
+  else if(line.includes("(IR2 missed, assumed)")) notice("IR2 missed: the car was cleared at IR3");
+  else if(line.includes("(IR1+IR2 missed")) notice("IR3 fired with no car on the road, ignored");
+  else if(line.includes("Stale A")){ S.a=0; notice("Stale: a car never reached IR2, segment A cleared after 15 s"); }
+  else if(line.includes("Stale B")){ S.b=0; notice("Stale: a car never reached IR3, segment B cleared after 15 s"); }
+}
+
+// ---------- Web Serial ----------
+async function connect(){
+  if(!("serial" in navigator)){ log("This browser has no Web Serial. Use Chrome or Edge on a computer."); return; }
+  if(demo) toggleDemo();
+  try{
+    port = await navigator.serial.requestPort();
+    await port.open({baudRate:9600});
+  }catch(e){ port=null; log("Could not open port: "+e.message+" (close the Arduino IDE Serial Monitor if it is open)"); return; }
+  $("bConn").textContent="Disconnect"; $("bConn").classList.add("on");
+  setStatus("Connected at 9600 baud","#4ade80"); log("Connected at 9600 baud");
+  const dec=new TextDecoderStream();
+  piped=port.readable.pipeTo(dec.writable).catch(()=>{});
+  reader=dec.readable.getReader();
+  let buf="";
+  try{
+    for(;;){
+      const {value,done}=await reader.read(); if(done) break;
+      buf+=value; let i;
+      while((i=buf.indexOf("\n"))>=0){ const l=buf.slice(0,i).trim(); buf=buf.slice(i+1); if(l) handle(l); }
+    }
+  }catch(e){ log("Serial error: "+e.message); }
+  await disconnect(true);
+}
+async function disconnect(fromLoop){
+  if(!port) return;
+  const p=port; port=null;
+  try{ if(reader) await reader.cancel(); }catch(_){}
+  try{ if(piped) await piped; }catch(_){}
+  try{ await p.close(); }catch(_){}
+  reader=null; piped=null; lastKey=null;
+  $("bConn").textContent="Connect Arduino"; $("bConn").classList.remove("on");
+  setStatus("Disconnected"); log("Disconnected");
+}
+$("bConn").onclick=()=> port ? disconnect() : connect();
+
+// ---------- notices ----------
+let noticeT=0;
+function notice(t){ $("notice").textContent=t; noticeT=performance.now()+7000; }
+
+// ---------- demo mode (mirrors the Arduino logic) ----------
+const STALE_MS=15000; let tA=0, tB=0;
+function demoStale(now){
+  if(!demo||!S.night) return;
+  if(S.a>0&&now-tA>=STALE_MS){ S.a=0; log("Stale A -> reset"); notice("Stale: a car never reached IR2, segment A cleared after 15 s"); }
+  if(S.b>0&&now-tB>=STALE_MS){ S.b=0; log("Stale B -> reset"); notice("Stale: a car never reached IR3, segment B cleared after 15 s"); }
+}
+function toggleDemo(){
+  if(port) disconnect();
+  demo=!demo;
+  $("bDemo").classList.toggle("on",demo); $("bDemo").textContent=demo?"Exit demo":"Demo mode";
+  $("demoBar").classList.toggle("show",demo);
+  if(demo){ S.night=true; setStatus("Demo mode: use the buttons above the road to simulate cars","#c084fc"); log("Demo mode started (night)"); }
+  else { S.a=S.b=0; S.pwm=[0,0,0]; S.night=false; setStatus("Not connected"); log("Demo mode stopped"); }
+}
+$("bDemo").onclick=toggleDemo;
+$("demoBar").onclick=e=>{
+  const d=e.target.dataset.d; if(d===undefined) return;
+  if(d==="n"){ S.night=!S.night; if(!S.night) S.a=S.b=0; log(S.night?"-> NIGHT":"-> DAY"); return; }
+  if(!S.night){ log("Ignored IR trigger in daytime (toggle to night first)"); return; }
+  const i=+d, nw=performance.now();
+  if(i===0){ S.a++; S.total++; tA=nw; }
+  else if(i===1){
+    if(S.a>0){ S.a--; tA=nw; } else { S.total++; log("  (IR1 missed, assumed)"); notice("IR1 missed: the car was counted at IR2"); }
+    S.b++; tB=nw;
+  } else {
+    if(S.b>0){ S.b--; tB=nw; }
+    else if(S.a>0){ S.a--; tA=nw; log("  (IR2 missed, assumed)"); notice("IR2 missed: the car was cleared at IR3"); }
+    else { log("  (IR1+IR2 missed, ignored)"); notice("IR3 fired with no car on the road, ignored"); }
+  }
+  S.flash[i]=performance.now()+1000; S.hits[i]++;
+  log(`IR${i+1} -> A=${S.a} B=${S.b}`);
+};
+function demoFade(dt){
+  if(!demo) return;
+  let t=[0,0,0];
+  if(S.night){
+    if(S.a+S.b>=3) t=[255,255,255];
+    else t=[S.a,S.a+S.b,S.b].map(n=>n>=1?120:25);
+  }
+  const step=300*dt/1000;   // same speed as the Arduino fade (3 PWM per 10 ms)
+  for(let i=0;i<3;i++){
+    const d=t[i]-S.pwm[i];
+    S.pwm[i]=Math.abs(d)<=step?t[i]:S.pwm[i]+Math.sign(d)*step;
+  }
+}
+
+// ---------- drawing ----------
+const cv=$("cv"), ctx=cv.getContext("2d");
+let W=600,H=205,dpr=1;
+function resize(){ dpr=window.devicePixelRatio||1; W=cv.clientWidth; H=cv.clientHeight; cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); }
+new ResizeObserver(resize).observe(cv); resize();
+function lerp(c1,c2,t){ t=Math.max(0,Math.min(1,t)); const p=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)); const a=p(c1),b=p(c2); return "#"+a.map((v,i)=>Math.round(v+(b[i]-v)*t).toString(16).padStart(2,"0")).join(""); }
+const R=(x,y,w,h,f,s,lw)=>{ ctx.fillStyle=f; ctx.fillRect(x,y,w,h); if(s){ ctx.strokeStyle=s; ctx.lineWidth=lw||1; ctx.strokeRect(x,y,w,h); } };
+const L=(x1,y1,x2,y2,c,w,dash)=>{ ctx.strokeStyle=c; ctx.lineWidth=w; ctx.setLineDash(dash||[]); ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.setLineDash([]); };
+const O=(x,y,rx,ry,f,s)=>{ ctx.beginPath(); ctx.ellipse(x,y,rx,ry,0,0,7); ctx.fillStyle=f; ctx.fill(); if(s){ ctx.strokeStyle=s; ctx.lineWidth=1; ctx.stroke(); } };
+let FONT="sans-serif"; const initFont=()=>{ FONT=getComputedStyle(document.body).fontFamily; }; initFont();
+const T=(x,y,s,c,f)=>{ ctx.fillStyle=c; ctx.font=f||("600 12px "+FONT); ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(s,x,y); };
+
+// ---------- animated cars (positions follow the A/B counts) ----------
+const fleet=[]; let carId=0;
+const CAR_COLORS=[["#38bdf8","#0284c7","#7dd3fc"],["#f472b6","#be185d","#f9a8d4"],["#a3e635","#4d7c0f","#d9f99d"],["#fb923c","#c2410c","#fdba74"]];
+const gx=()=>{ const span=W-120; return [60+span*.02,60+span*.40,60+span*.96]; };
+function reconcile(){
+  if(!S.night){ fleet.length=0; return; }
+  const xi=gx(), seg=k=>fleet.filter(c=>c.seg===k).sort((p,q)=>q.x-p.x);
+  const A=seg("A"), B=seg("B");
+  while(A.length>S.a){ const c=A.shift(); if(B.length<S.b){ c.seg="B"; B.push(c); } else c.seg="out"; }
+  while(B.length>S.b) B.shift().seg="out";
+  while(A.length<S.a){ const c={x:xi[0]-24,seg:"A",id:carId++}; fleet.push(c); A.push(c); }
+  while(B.length<S.b){ const c={x:xi[1]+10,seg:"B",id:carId++}; fleet.push(c); B.push(c); }
+}
+function moveCars(dt){
+  const xi=gx(), s=dt/1000;
+  for(const k of ["A","B"]){
+    const lim=(k==="A"?xi[1]:xi[2])-30;
+    const list=fleet.filter(c=>c.seg===k).sort((p,q)=>q.x-p.x);
+    list.forEach((c,i)=>{
+      const target=i===0?lim:Math.min(lim,list[i-1].x-40), d=target-c.x;
+      c.x+=Math.sign(d)*Math.min(Math.abs(d),70*s);
+    });
+  }
+  for(const c of fleet) if(c.seg==="out") c.x+=220*s;
+  for(let i=fleet.length-1;i>=0;i--) if(fleet[i].x>W+40) fleet.splice(i,1);
+}
+function drawCar(c,y){
+  const col=CAR_COLORS[c.id%4], cx=c.x;
+  if(S.night){ ctx.beginPath(); ctx.moveTo(cx+17,y); ctx.lineTo(cx+62,y-10); ctx.lineTo(cx+62,y+12); ctx.closePath(); ctx.fillStyle="rgba(254,240,138,.16)"; ctx.fill(); }
+  R(cx-16,y-6,32,14,col[0],col[1]); R(cx-10,y-12,18,6,col[2]);
+  O(cx+15,y,2.5,3,"#fef08a"); O(cx-8,y+8,3.5,3.5,"#0f172a","#94a3b8"); O(cx+8,y+8,3.5,3.5,"#0f172a","#94a3b8");
+}
+
+let tN=0;
+function draw(now){
+  const k=tN, M=(a,b)=>lerp(a,b,k), F=(w,z)=>w+" "+z+"px "+FONT;
+  ctx.clearRect(0,0,W,H);
+  const roadBot=H-24, roadTop=roadBot-Math.round(H*.27), hor=roadTop;
+  const sg=ctx.createLinearGradient(0,0,0,hor);
+  sg.addColorStop(0,M("#8fc6ee","#03060f")); sg.addColorStop(1,M("#e4f1fa","#18264a"));
+  ctx.fillStyle=sg; ctx.fillRect(0,0,W,hor);
+  if(k>.02) for(let i=0;i<34;i++){ ctx.fillStyle=`rgba(255,255,255,${k*(.25+.5*((i*37)%10)/10)})`; ctx.fillRect((i*131)%W,8+(i*53)%(hor*.55),1.6,1.6); }
+  const sx=W-84, sy=52;
+  if(k<.98){ const a=1-k, rg=ctx.createRadialGradient(sx,sy,6,sx,sy,60); rg.addColorStop(0,`rgba(255,214,90,${.55*a})`); rg.addColorStop(1,"rgba(255,214,90,0)"); ctx.fillStyle=rg; ctx.fillRect(sx-60,sy-60,120,120); ctx.globalAlpha=a; O(sx,sy,18,18,"#ffd24a"); ctx.globalAlpha=1; }
+  if(k>.02){ ctx.globalAlpha=k; O(sx,sy,15,15,"#e9eff9"); O(sx-5,sy-3,3,3,"#cfd8e8"); O(sx+5,sy+5,2.4,2.4,"#cfd8e8"); ctx.globalAlpha=1; }
+  for(let i=0,x=-10;x<W;i++){
+    const bw=36+(i*19)%34, bh=28+(i*37)%Math.max(40,hor*.5);
+    R(x,hor-bh,bw,bh,M("#b9c9d9","#0a1224"));
+    if(k>.05) for(let r=0;r<Math.floor(bh/11);r++) for(let c=0;c<Math.floor(bw/10);c++) if((i*7+r*5+c*3)%4===0){ ctx.fillStyle=`rgba(255,200,110,${k*.8})`; ctx.fillRect(x+4+c*10,hor-bh+5+r*11,4,5); }
+    x+=bw+4;
+  }
+  R(0,roadTop,W,roadBot-roadTop,M("#4b5668","#151c2a"));
+  R(0,roadTop,W,3,M("#d3dce6","#2b3752"));
+  R(0,roadBot,W,H-roadBot,M("#b4c1cf","#0a101c"));
+  const lane=(roadTop+roadBot)/2;
+  for(let x=18;x<W;x+=44) L(x,lane,x+22,lane,M("#eef3f8","#5a667f"),2);
+
+  const span=W-120;
+  const xi=[60+span*.02,60+span*.40,60+span*.96];
+  const xp=[60+span*.21,60+span*.59,60+span*.78];
+  const segC=M("#1e4a70","#a9c8ee");
+  [[0,1,S.a,"A"],[1,2,S.b,"B"]].forEach(([i,j,n,nm])=>{
+    const x1=xi[i]+8, x2=xi[j]-8;
+    L(x1,34,x2,34,segC,1.5); L(x1,29,x1,39,segC,1.5); L(x2,29,x2,39,segC,1.5);
+    T((x1+x2)/2,19,`Segment ${nm}   ${n} ${n===1?"car":"cars"}`,segC,F(600,13));
+  });
+
+  xp.forEach((px,i)=>{
+    const v=S.disp[i], b=v/255, hx=px+16, hy=66;
+    L(px,roadTop+2,px,hy,M("#5b6b80","#7b8aa3"),4); L(px,hy+2,hx,hy+2,M("#5b6b80","#7b8aa3"),3);
+    if(v>1){
+      const sp=38+34*b, cg=ctx.createLinearGradient(0,hy,0,roadBot);
+      cg.addColorStop(0,`rgba(255,196,80,${.12+.5*b})`); cg.addColorStop(1,`rgba(255,196,80,${.04+.1*b})`);
+      ctx.beginPath(); ctx.moveTo(hx-5,hy+6); ctx.lineTo(hx+5,hy+6); ctx.lineTo(hx+sp,roadBot-2); ctx.lineTo(hx-sp,roadBot-2); ctx.closePath(); ctx.fillStyle=cg; ctx.fill();
+      ctx.beginPath(); ctx.ellipse(hx,roadTop+(roadBot-roadTop)*.62,sp*.95,9,0,0,7); ctx.fillStyle=`rgba(255,205,110,${.1+.28*b})`; ctx.fill();
+      const rg=ctx.createRadialGradient(hx,hy+2,2,hx,hy+2,36); rg.addColorStop(0,`rgba(255,214,120,${.6*b})`); rg.addColorStop(1,"rgba(255,214,120,0)"); ctx.fillStyle=rg; ctx.fillRect(hx-36,hy-34,72,72);
+    }
+    O(hx,hy+2,8,4.5,v>1?lerp("#6b7280","#fff1b8",b):M("#8794a8","#3b4558"),M("#6b7a90","#566178"));
+    T(px,H-11,`Pole ${i+1}   ${Math.round(v*100/255)}%`,v>1?M("#7a4a00","#ffd37a"):M("#5a6a7e","#6f7d93"),F(600,12));
+  });
+
+  [0,1,2].forEach(i=>{
+    const on=now<S.flash[i], x=xi[i], col=on?M("#0b7a55","#3ddc97"):M("#7d8da3","#3a4660");
+    L(x,roadTop,x,roadBot,col,2,[3,4]); R(x-5,roadTop-10,10,10,col); R(x-5,roadBot,10,6,col);
+    const cy=roadTop-36;
+    R(x-22,cy,44,18,on?M("#0b7a55","#3ddc97"):M("#ffffff","#0d1422"),M("#c3cedb","#27334a"));
+    T(x,cy+10,`IR${i+1}`,on?M("#ffffff","#04180f"):M("#0e1a2b","#e9eef6"),F(600,12));
+  });
+  fleet.forEach(c=>drawCar(c,lane-10));
+}
+
+// ---------- widgets ----------
+const LAB=["Off","Dim","Car nearby","Max, heavy traffic"];
+const lvl=p=>p<=.5?0:p<=40?1:p<200?2:3;
+let theme="";
+function widgets(now){
+  if(now>noticeT) $("notice").textContent="";
+  const th=S.night?"night":"day";
+  if(th!==theme){ theme=th; document.body.dataset.theme=th; }
+  $("modeTxt").textContent=S.night?"Night, lights on":"Day, lights off";
+  const act=S.a+S.b;
+  $("sAct").textContent=act; $("sA").textContent=S.a; $("sB").textContent=S.b; $("sT").textContent=S.total;
+  $("sActSub").textContent=!S.night?"Lights off in daylight":act>=3?"Heavy traffic, all lamps at max":act>=1?"Lamps following traffic":"Quiet road, lamps dim";
+  for(let i=0;i<3;i++){
+    const v=S.disp[i], l=lvl(v), f=$("pf"+i), e=$("pl"+i);
+    f.style.width=(v/255*100)+"%"; f.dataset.s=l; e.dataset.s=l; e.textContent=LAB[l];
+    $("pv"+i).textContent=`${Math.round(v*100/255)}%  ${Math.round(v)}/255`;
+    const hit=now<S.flash[i], t=$("it"+i);
+    t.textContent=hit?"Car detected":"Clear"; t.classList.toggle("hit",hit);
+    $("ic"+i).textContent=S.hits[i]+(S.hits[i]===1?" trigger":" triggers");
+  }
+}
+
+// ---------- main loop ----------
+let prev=performance.now();
+function frame(now){
+  const dt=Math.min(now-prev,100); prev=now;
+  tN+=((S.night?1:0)-tN)*(1-Math.pow(.003,dt/1000));
+  demoFade(dt); demoStale(now); reconcile(); moveCars(dt);
+  // smooth the displayed brightness between telemetry updates
+  const a=1-Math.pow(0.001,dt/1000);
+  for(let i=0;i<3;i++) S.disp[i]+= (S.pwm[i]-S.disp[i])*(demo?1:a);
+  widgets(now); draw(now);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+if(!("serial" in navigator)) setStatus("This browser has no Web Serial. Use Chrome or Edge, or try Demo mode.","#f87171");
+</script>
+</body>
+</html>
