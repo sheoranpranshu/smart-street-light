@@ -41,16 +41,31 @@ h2{font:600 1.1rem/1.1 var(--cond);margin:0}
 #demoBar{display:none;gap:6px;flex-wrap:wrap}#demoBar.show{display:flex}
 #demoBar button{font-size:.8rem;padding:5px 10px}
 canvas{display:block;width:100%;height:clamp(230px,30vw,300px)}
-.figs,.ai{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:16px}
-.figs>div,.ai>div{padding:14px 18px;border-left:1px solid var(--line)}
-.figs>div:first-child,.ai>div:first-child{border-left:0}
-.figs span,.ai span{display:block;color:var(--mute);font-size:.85rem}
+.figs{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:16px}
+.ai{background:var(--panel);border:1px solid var(--line);border-radius:12px;transition:background-color .9s,border-color .9s;overflow:hidden;margin-bottom:16px}
+.ai-grid{display:grid;grid-template-columns:repeat(4,1fr)}
+.figs>div,.ai-grid>div{padding:14px 18px;border-left:1px solid var(--line)}
+.figs>div:first-child,.ai-grid>div:first-child{border-left:0}
+.figs span,.ai-grid span{display:block;color:var(--mute);font-size:.85rem}
 .figs b{display:block;font:600 3.1rem/1 var(--cond);margin:4px 0 3px}
-.figs em,.ai em{font-style:normal;font-size:.85rem;color:var(--lamp)}
-.ai{background:var(--panel);border:1px solid var(--line);border-radius:12px;transition:background-color .9s,border-color .9s}
-.ai>div{padding:11px 18px}
-.ai b{display:block;font:600 1.65rem/1.05 var(--cond);margin:3px 0 2px}
+.figs em,.ai-grid em{font-style:normal;font-size:.85rem;color:var(--lamp)}
+.ai-grid>div{padding:11px 18px}
+.ai-grid b{display:block;font:600 1.65rem/1.05 var(--cond);margin:3px 0 2px}
+.ai-grid b[data-cls="LOW"]{color:var(--dim)}
+.ai-grid b[data-cls="MODERATE"]{color:var(--lamp)}
+.ai-grid b[data-cls="HEAVY"]{color:var(--max)}
+.ai-grid b[data-mode="learn"]{color:var(--warn)}
+.ai-grid b[data-mode="adapt"]{color:var(--ok)}
+.ai-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 16px;padding:9px 18px;border-top:1px solid var(--line);background:var(--soft);font-size:.86rem}
+.ai-foot b{font-weight:600}
+.ai-foot #aReason{color:var(--ink)}
+.ai-foot #aReason[data-k="alert"]{color:var(--err)}
+.ai-foot #aReason[data-k="hold"]{color:var(--warn)}
+.ai-foot #aReason[data-k="heavy"]{color:var(--max)}
+.ai-foot #aReason[data-k="car"]{color:var(--lamp)}
+.ai-foot #aTransit{color:var(--mute)}
 .ai.warn{border-color:var(--err)}
+.ai.hold{border-color:var(--warn)}
 .grid2{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
 .panel{padding:14px 18px 10px}
 .panel h2{margin-bottom:8px}
@@ -60,21 +75,21 @@ canvas{display:block;width:100%;height:clamp(230px,30vw,300px)}
 b{font-weight:600}
 .pin{margin-left:8px;color:var(--mute);font-size:.82rem;font-weight:500}
 small{display:block;color:var(--mute);font-size:.82rem}
-[data-s="0"]{--c:var(--mute)}[data-s="1"]{--c:var(--dim)}[data-s="2"]{--c:var(--lamp)}[data-s="3"]{--c:var(--max)}
+[data-s="0"]{--c:var(--mute)}[data-s="1"]{--c:var(--dim)}[data-s="2"]{--c:var(--lamp)}[data-s="3"]{--c:var(--max)}[data-s="4"]{--c:var(--err)}
 .lt em{font-style:normal;font-weight:600;font-size:.88rem;color:var(--c)}
 .mrow{display:flex;align-items:center;gap:12px;margin-top:9px}
 .meter{position:relative;flex:1;height:10px;border-radius:5px;background:var(--soft);border:1px solid var(--line)}
 .fill{height:100%;width:0;border-radius:5px;background:var(--c)}
 .meter i{position:absolute;top:-4px;bottom:-4px;width:1px;background:var(--mute);opacity:.55}
 .val{font:600 1.05rem var(--cond);min-width:104px;text-align:right}
-.legend{margin:2px 0 6px;color:var(--mute);font-size:.82rem;max-width:62ch}
+.legend{margin:2px 0 6px;color:var(--mute);font-size:.82rem;max-width:66ch}
 .gs{text-align:right}
 .tag{display:inline-block;font-size:.82rem;font-weight:600;padding:2px 11px;border-radius:999px;background:var(--soft);color:var(--mute)}
 .tag.hit{background:var(--ok);color:var(--okink)}
 details{margin-top:16px;padding:12px 18px}
 summary{cursor:pointer;font-weight:600}
 #log{height:140px;overflow:auto;margin:10px 0 0;padding:8px 10px;background:var(--soft);border-radius:8px;font:.78rem/1.5 Consolas,"SF Mono",Menlo,monospace;white-space:pre-wrap}
-@media(max-width:860px){.grid2{grid-template-columns:1fr}.figs,.ai{grid-template-columns:1fr 1fr}.figs>div:nth-child(3),.ai>div:nth-child(3){border-left:0}.figs>div:nth-child(n+3),.ai>div:nth-child(n+3){border-top:1px solid var(--line)}}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}.figs,.ai-grid{grid-template-columns:1fr 1fr}.figs>div:nth-child(3),.ai-grid>div:nth-child(3){border-left:0}.figs>div:nth-child(n+3),.ai-grid>div:nth-child(n+3){border-top:1px solid var(--line)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -83,7 +98,7 @@ summary{cursor:pointer;font-weight:600}
 <header class="bar">
   <div class="brand">
     <svg class="logo" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 29V9a5 5 0 0 1 5-5h8"/><path d="M17 11h10l-2.5 6h-5z" fill="currentColor"/></svg>
-    <div><h1>AI-Assisted Smart Street Light</h1><p>Lamps that learn traffic and brighten ahead of every car</p></div>
+    <div><h1>AI-Assisted Smart Street Light</h1><p>Online adaptive learning (EMA) that brightens ahead of traffic and protects stopped vehicles</p></div>
   </div>
   <div class="ctl">
     <span class="pill" id="mode"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg><svg class="moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span id="modeTxt">Day, lights off</span></span>
@@ -110,24 +125,30 @@ summary{cursor:pointer;font-weight:600}
 </section>
 
 <section class="figs" aria-label="Traffic summary">
-  <div><span>Cars on the road</span><b id="sAct">0</b><em id="sActSub">Quiet road</em></div>
-  <div><span>Segment A, IR1 to IR2</span><b id="sA">0</b><em>Lights poles 1 and 2</em></div>
-  <div><span>Segment B, IR2 to IR3</span><b id="sB">0</b><em>Lights poles 2 and 3</em></div>
-  <div><span>Cars entered</span><b id="sT">0</b><em>This session</em></div>
+  <div><span>Cars on the road</span><b id="sAct">0</b><em id="sActSub">Daytime, lights off</em></div>
+  <div><span>Segment A, IR1 to IR2</span><b id="sA">0</b><em id="sASub">Avg transit 3.00 s</em></div>
+  <div><span>Segment B, IR2 to IR3</span><b id="sB">0</b><em id="sBSub">Avg transit 3.00 s</em></div>
+  <div><span>Total vehicles observed</span><b id="sT">0</b><em>This session</em></div>
 </section>
 
 <section class="ai" id="aiPanel" aria-label="AI traffic learning">
-  <div><span>AI learned traffic (EMA)</span><b id="aEma">0.00</b><em id="aEmaSub">Quiet road</em></div>
-  <div><span>Adaptive standby</span><b id="aBase">0 PWM</b><em id="aBaseSub">Daytime, off</em></div>
-  <div><span>10 s learning window</span><b id="aWin">0</b><em>Cars this window</em></div>
-  <div><span>Avg transit &amp; status</span><b id="aAvg">3.00 s</b><em id="aAlert">Normal flow</em></div>
+  <div class="ai-grid">
+    <div><span>Traffic classification</span><b id="aCls" data-cls="LOW">LOW</b><em id="aEmaSub">EMA 0.00 cars / 10 s</em></div>
+    <div><span>AI learning status</span><b id="aMode" data-mode="learn">Learning</b><em id="aModeSub">0/3 initial windows (30 s)</em></div>
+    <div><span>Adaptive standby</span><b id="aBase">0 PWM</b><em id="aBaseSub">Daytime, off &middot; Window: 0</em></div>
+    <div><span>Est. energy savings</span><b id="aSave">&mdash;</b><em id="aSaveSub">Nighttime only vs. 100%</em></div>
+  </div>
+  <div class="ai-foot">
+    <span>AI decision: <b id="aReason" data-k="day">Daytime Off</b> &mdash; <span id="aWhy">All lamps turned off in daylight</span></span>
+    <span id="aTransit">Avg transit &middot; A: 3.00 s &middot; B: 3.00 s</span>
+  </div>
 </section>
 
 <section class="grid2">
   <div class="panel">
     <h2>Lamps</h2>
     <div id="poles"></div>
-    <p class="legend">The two notches mark the AI standby level (10%–35%) and the active car level (55%). Heavy traffic boosts every lamp to 100%.</p>
+    <p class="legend">Notches mark adaptive standby (10% / 22% / 35%) and vehicle detection (55%). 100% indicates heavy traffic or emergency lighting for a possible stopped vehicle (10 s hold after stale clear).</p>
   </div>
   <div class="panel">
     <h2>Sensors</h2>
@@ -142,346 +163,679 @@ summary{cursor:pointer;font-weight:600}
 </div>
 <script>
 const $ = id => document.getElementById(id);
-const S = { night:false, a:0, b:0, total:0, pwm:[0,0,0], disp:[0,0,0], flash:[0,0,0], hits:[0,0,0], win:0, ema:0, base:0, avgMs:3000, alert:false };
-let demo=false, port=null, reader=null, piped=null, lastKey=null;
+
+// ---------- Shared constants (mirror smart_street_light.ino) ----------
+const BAUD_RATE = 115200;
+const LEARN_MS = 10000;
+const INITIAL_LEARN_WINDOWS = 3;
+const STALE_MS = 15000;
+const EMERGENCY_HOLD_MS = 10000;
+const TRANSIT_MIN_MS = 200;
+const QUEUE_CAP = 8;
+
+const RSN = {
+  DAY_OFF: 0,
+  LOW_STANDBY: 1,
+  MOD_STANDBY: 2,
+  HEAVY_STANDBY: 3,
+  VEHICLE: 4,
+  HEAVY_MAX: 5,
+  STOPPED_ALERT: 6,
+  EMERGENCY_HOLD: 7
+};
+
+const RSN_META = [
+  { label: "Daytime Off",              s: 0, k: "day"   },
+  { label: "Low Traffic (standby)",    s: 1, k: "low"   },
+  { label: "Moderate Traffic (standby)", s: 1, k: "mod" },
+  { label: "Heavy Traffic (standby)",  s: 1, k: "heavy" },
+  { label: "Vehicle Detected",         s: 2, k: "car"   },
+  { label: "Heavy Traffic (max)",      s: 3, k: "heavy" },
+  { label: "Possible Stopped Vehicle", s: 4, k: "alert" },
+  { label: "Emergency Hold (10 s)",    s: 4, k: "hold"  }
+];
+
+const S = {
+  night: false,
+  a: 0, b: 0,
+  total: 0,
+  pwm: [0, 0, 0],
+  disp: [0, 0, 0],
+  rsn: [0, 0, 0],
+  flash: [0, 0, 0],
+  hits: [0, 0, 0],
+  win: 0,
+  wins: 0,
+  learn: true,
+  ema: 0,
+  cls: "LOW",
+  base: 0,
+  avgA: 3000,
+  avgB: 3000,
+  alA: false,
+  alB: false,
+  hlA: false,
+  hlB: false
+};
+
+// Nighttime-only estimated energy tracking (vs. conventional 3 x 255 always-on at night)
+let energyUsed = 0, energyFull = 0;
+let hasArduinoTotal = false, hasArduinoRsn = false;
+let prevAnyAlert = false, prevAnyHold = false;
+let demo = false, port = null, reader = null, piped = null, lastKey = null;
+
+function resetEnergy(){ energyUsed = 0; energyFull = 0; }
+function clsFromEma(ema){ return ema >= 3 ? "HEAVY" : ema >= 1.5 ? "MODERATE" : "LOW"; }
+function baseFromEma(night, ema){ return !night ? 0 : (ema >= 3 ? 90 : ema >= 1.5 ? 55 : 25); }
+function warnThresholdMs(avgMs){ return Math.max(7000, Math.min(11000, avgMs * 2.5)); }
 
 // ---------- build static rows ----------
-const polePins=["D9","D10","D11"], poleZone=["Watches segment A","Watches segments A and B","Watches segment B"];
-$("poles").innerHTML=polePins.map((d,i)=>`<div class="lamp"><div class="lt"><div><b>Pole ${i+1}</b><span class="pin">${d}</span><small>${poleZone[i]}</small></div><em id="pl${i}" data-s="0">Off</em></div><div class="mrow"><div class="meter"><div class="fill" id="pf${i}" data-s="0"></div><i id="bn${i}" style="left:9.8%"></i><i style="left:54.9%"></i></div><span class="val" id="pv${i}">0%</span></div></div>`).join("");
-const gates=[["IR1","D2","Entry: adds a car to segment A"],["IR2","D3","Middle: moves a car from A to B"],["IR3","D4","Exit: clears a car from segment B"]];
-$("irs").innerHTML=gates.map((g,i)=>`<div class="gate"><div><b>${g[0]}</b><span class="pin">${g[1]}</span><small>${g[2]}</small></div><div class="gs"><span class="tag" id="it${i}">Clear</span><small id="ic${i}">0 triggers</small></div></div>`).join("");
+const polePins = ["D9", "D10", "D11"], poleZone = ["Watches segment A", "Watches segments A and B", "Watches segment B"];
+$("poles").innerHTML = polePins.map((d, i) => `<div class="lamp"><div class="lt"><div><b>Pole ${i + 1}</b><span class="pin">${d}</span><small>${poleZone[i]}</small></div><em id="pl${i}" data-s="0">Daytime Off</em></div><div class="mrow"><div class="meter"><div class="fill" id="pf${i}" data-s="0"></div><i id="bn${i}" style="left:9.8%"></i><i style="left:54.9%"></i></div><span class="val" id="pv${i}">0%</span></div></div>`).join("");
+const gates = [["IR1", "D2", "Entry: pushes a car into queue A"], ["IR2", "D3", "Middle: pops queue A, pushes queue B"], ["IR3", "D4", "Exit: pops queue B (clears road)"]];
+$("irs").innerHTML = gates.map((g, i) => `<div class="gate"><div><b>${g[0]}</b><span class="pin">${g[1]}</span><small>${g[2]}</small></div><div class="gs"><span class="tag" id="it${i}">Clear</span><small id="ic${i}">0 triggers</small></div></div>`).join("");
 
 // ---------- log ----------
 function log(m){
-  const el=$("log"), t=new Date().toTimeString().slice(0,8);
+  const el = $("log"), t = new Date().toTimeString().slice(0, 8);
   el.textContent += `[${t}] ${m}\n`;
-  const lines=el.textContent.split("\n"); if(lines.length>200) el.textContent=lines.slice(-150).join("\n");
-  el.scrollTop=el.scrollHeight;
+  const lines = el.textContent.split("\n");
+  if(lines.length > 200) el.textContent = lines.slice(-150).join("\n");
+  el.scrollTop = el.scrollHeight;
 }
-function setStatus(t,c){ $("status").textContent=t; $("conn").dataset.k=({"#4ade80":"ok","#f87171":"err","#c084fc":"demo"})[c]||"warn"; }
+function setStatus(t, k){ $("status").textContent = t; $("conn").dataset.k = k || "warn"; }
 
-// ---------- serial line parser (supports JSON telemetry + event lines) ----------
+// ---------- notices ----------
+let noticeT = 0, noticeSticky = false;
+function notice(t, sticky = false){
+  const el = $("notice");
+  el.textContent = t;
+  el.classList.toggle("alert", sticky);
+  noticeSticky = sticky;
+  noticeT = sticky ? Infinity : performance.now() + 7000;
+}
+
+function syncEmergencyNotice(){
+  const anyAlert = S.alA || S.alB;
+  const anyHold = S.hlA || S.hlB;
+  if(anyAlert && !prevAnyAlert){
+    const where = S.alA && S.alB ? "A and B" : S.alA ? "A" : "B";
+    notice(`Emergency: possible stopped vehicle in segment ${where} — poles at 100%`, true);
+  } else if(!anyAlert && anyHold && (prevAnyAlert || !prevAnyHold)){
+    const where = S.hlA && S.hlB ? "A and B" : S.hlA ? "A" : "B";
+    notice(`Emergency hold: stale tracking cleared in segment ${where} — holding 100% for 10 s`, true);
+  }
+  prevAnyAlert = anyAlert;
+  prevAnyHold = anyHold;
+}
+
+function deriveReasonForPole(pole){
+  if(!S.night) return RSN.DAY_OFF;
+  const alertP = pole === 0 ? S.alA : pole === 1 ? (S.alA || S.alB) : S.alB;
+  const holdP = pole === 0 ? S.hlA : pole === 1 ? (S.hlA || S.hlB) : S.hlB;
+  if(alertP) return RSN.STOPPED_ALERT;
+  if(holdP) return RSN.EMERGENCY_HOLD;
+  const tot = S.a + S.b;
+  if(tot >= 3 || (S.ema >= 4 && tot >= 2)) return RSN.HEAVY_MAX;
+  const near = pole === 0 ? S.a : pole === 1 ? tot : S.b;
+  if(near >= 1) return RSN.VEHICLE;
+  const b = S.base || baseFromEma(true, S.ema);
+  return b >= 90 ? RSN.HEAVY_STANDBY : b >= 55 ? RSN.MOD_STANDBY : RSN.LOW_STANDBY;
+}
+
+// ---------- serial line parser (new JSON + legacy fallback) ----------
 const STATUS = /^(NIGHT|DAY)\s*\|\s*A=(\d+)\s+B=(\d+)\s*\|\s*PWM:\s*(\d+),\s*(\d+),\s*(\d+)$/;
 const IRRE   = /^IR([123])\s*->\s*A=(\d+)\s+B=(\d+)$/;
 function handle(line){
   if(line.startsWith("{")){
     try{
-      const d=JSON.parse(line), wasAlert=S.alert;
-      S.night=!!d.night; S.a=+d.a||0; S.b=+d.b||0;
-      if(Array.isArray(d.pwm)&&d.pwm.length===3) S.pwm=d.pwm.map(Number);
-      S.win=+d.win||0; S.ema=+d.ema||0; S.base=+d.base||0; S.avgMs=+d.avgMs||3000; S.alert=!!d.alert;
-      if(!wasAlert&&S.alert) notice("Alert: possible stopped or damaged vehicle in a road segment",true);
-      const key=`${S.night?1:0}:${S.a}/${S.b}:${S.base}:${S.alert?1:0}`;
-      if(key!==lastKey){ lastKey=key; log(`${S.night?"NIGHT":"DAY"} | A=${S.a} B=${S.b} | EMA=${S.ema.toFixed(2)} | Base=${S.base}${S.alert?" | ALERT":""}`); }
+      const d = JSON.parse(line);
+      S.night = !!d.night;
+      S.a = +d.a || 0;
+      S.b = +d.b || 0;
+      if(Array.isArray(d.pwm) && d.pwm.length === 3) S.pwm = d.pwm.map(Number);
+      S.win = +d.win || 0;
+      S.ema = +d.ema || 0;
+      S.base = +d.base || 0;
+      S.cls = typeof d.cls === "string" ? d.cls : clsFromEma(S.ema);
+      S.wins = typeof d.wins === "number" ? d.wins : S.wins;
+      S.learn = typeof d.learn !== "undefined" ? !!d.learn : (S.wins < INITIAL_LEARN_WINDOWS);
+      if(typeof d.total === "number"){ hasArduinoTotal = true; S.total = d.total; }
+      if(typeof d.avgA === "number") S.avgA = d.avgA;
+      else if(typeof d.avgMs === "number") S.avgA = d.avgMs;
+      if(typeof d.avgB === "number") S.avgB = d.avgB;
+      else if(typeof d.avgMs === "number") S.avgB = d.avgMs;
+
+      if("alA" in d || "alB" in d){
+        S.alA = !!d.alA; S.alB = !!d.alB;
+      } else if("alert" in d){
+        S.alA = !!d.alert && S.a > 0;
+        S.alB = !!d.alert && S.b > 0;
+        if(!!d.alert && !S.alA && !S.alB) S.alA = true;
+      }
+      S.hlA = !!d.hlA;
+      S.hlB = !!d.hlB;
+      if(Array.isArray(d.rsn) && d.rsn.length === 3){
+        hasArduinoRsn = true;
+        S.rsn = d.rsn.map(v => Math.max(0, Math.min(7, +v || 0)));
+      } else {
+        hasArduinoRsn = false;
+        S.rsn = [0, 1, 2].map(deriveReasonForPole);
+      }
+
+      syncEmergencyNotice();
+      const key = `${S.night?1:0}:${S.a}/${S.b}:${S.cls}:${S.base}:${S.alA?1:0}${S.alB?1:0}:${S.hlA?1:0}${S.hlB?1:0}:${S.wins}`;
+      if(key !== lastKey){
+        lastKey = key;
+        const tag = (S.alA || S.alB) ? " | EMERGENCY" : (S.hlA || S.hlB) ? " | HOLD" : "";
+        log(`${S.night?"NIGHT":"DAY"} | A=${S.a} B=${S.b} | ${S.cls} EMA=${S.ema.toFixed(2)} | Base=${S.base}${tag}`);
+      }
       return;
     }catch(_){}
   }
-  let m=STATUS.exec(line);
+
+  let m = STATUS.exec(line);
   if(m){
-    S.night=m[1]==="NIGHT"; S.a=+m[2]; S.b=+m[3]; S.pwm=[+m[4],+m[5],+m[6]];
-    const key=m[1]+m[2]+"/"+m[3];
-    if(key!==lastKey){ lastKey=key; log(line); }
+    S.night = m[1] === "NIGHT"; S.a = +m[2]; S.b = +m[3]; S.pwm = [+m[4], +m[5], +m[6]];
+    if(!hasArduinoRsn) S.rsn = [0, 1, 2].map(deriveReasonForPole);
+    const key = m[1] + m[2] + "/" + m[3];
+    if(key !== lastKey){ lastKey = key; log(line); }
     return;
   }
+
   log(line);
-  if(line==="-> NIGHT"){ S.night=true; return; }
-  if(line==="-> DAY"){ S.night=false; S.a=S.b=0; S.win=0; S.base=0; S.alert=false; return; }
-  m=IRRE.exec(line);
-  if(m){
-    const i=+m[1]-1; S.a=+m[2]; S.b=+m[3];
-    S.flash[i]=performance.now()+1000; S.hits[i]++;
-    if(i===0) S.total++;
+  if(line === "-> NIGHT"){ S.night = true; return; }
+  if(line === "-> DAY"){
+    S.night = false; S.a = S.b = 0; S.win = 0; S.base = 0;
+    S.alA = S.alB = S.hlA = S.hlB = false;
+    prevAnyAlert = prevAnyHold = false;
     return;
   }
-  if(line.includes("WARN:")){ S.alert=true; notice("Alert: possible stopped or damaged vehicle in a road segment",true); }
-  else if(line.includes("(IR1 missed, assumed)")){ S.total++; notice("IR1 missed: the car was counted at IR2"); }
-  else if(line.includes("(IR2 missed, assumed)")) notice("IR2 missed: the car was cleared at IR3");
-  else if(line.includes("(IR1+IR2 missed")) notice("IR3 fired with no car on the road, ignored");
-  else if(line.includes("Stale A")){ S.a=0; if(S.b===0) S.alert=false; notice("Stale: a car never reached IR2, segment A cleared after 15 s"); }
-  else if(line.includes("Stale B")){ S.b=0; if(S.a===0) S.alert=false; notice("Stale: a car never reached IR3, segment B cleared after 15 s"); }
+  m = IRRE.exec(line);
+  if(m){
+    const i = +m[1] - 1; S.a = +m[2]; S.b = +m[3];
+    S.flash[i] = performance.now() + 1000; S.hits[i]++;
+    if(i === 0 && !hasArduinoTotal) S.total++;
+    return;
+  }
+  if(line.includes("segment A")) { S.alA = true; syncEmergencyNotice(); }
+  else if(line.includes("segment B")) { S.alB = true; syncEmergencyNotice(); }
+  else if(line.includes("WARN:")) { S.alA = S.a > 0 || S.b === 0; S.alB = S.b > 0; syncEmergencyNotice(); }
+  else if(line.includes("(IR1 missed, assumed)")) { if(!hasArduinoTotal) S.total++; notice("IR1 missed: vehicle counted at IR2"); }
+  else if(line.includes("(IR2 missed, assumed)")) notice("IR2 missed: vehicle cleared at IR3");
+  else if(line.includes("(IR1+IR2 missed")) notice("IR3 fired with no vehicle on road, ignored");
+  else if(line.includes("Queue A full") || line.includes("Queue B full")) notice("FIFO queue full (8 cars): oldest entry dropped safely");
+  else if(line.includes("Stale A")) notice("Stale tracking in segment A cleared — emergency hold 10 s", true);
+  else if(line.includes("Stale B")) notice("Stale tracking in segment B cleared — emergency hold 10 s", true);
+  else if(line.includes("Emergency hold")) notice(line);
 }
 
 // ---------- Web Serial ----------
 async function connect(){
-  if(!("serial" in navigator)){ log("This browser has no Web Serial. Use Chrome or Edge on a computer."); return; }
+  if(!("serial" in navigator)){
+    log("Web Serial is unavailable. Use Chrome, Edge, or Firefox Desktop 151+, or try Demo mode.");
+    return;
+  }
   if(demo) toggleDemo();
   try{
     port = await navigator.serial.requestPort();
-    await port.open({baudRate:9600});
-  }catch(e){ port=null; log("Could not open port: "+e.message+" (close the Arduino IDE Serial Monitor if it is open)"); return; }
-  $("bConn").textContent="Disconnect"; $("bConn").classList.add("on");
-  setStatus("Connected at 9600 baud","#4ade80"); log("Connected at 9600 baud");
-  const dec=new TextDecoderStream();
-  piped=port.readable.pipeTo(dec.writable).catch(()=>{});
-  reader=dec.readable.getReader();
-  let buf="";
+    await port.open({ baudRate: BAUD_RATE });
+  }catch(e){
+    port = null;
+    log(`Could not open port: ${e.message} (close Arduino IDE Serial Monitor if open)`);
+    return;
+  }
+  resetEnergy();
+  hasArduinoTotal = false; hasArduinoRsn = false;
+  prevAnyAlert = false; prevAnyHold = false;
+  $("bConn").textContent = "Disconnect"; $("bConn").classList.add("on");
+  setStatus(`Connected at ${BAUD_RATE} baud`, "ok");
+  log(`Connected at ${BAUD_RATE} baud`);
+  const dec = new TextDecoderStream();
+  piped = port.readable.pipeTo(dec.writable).catch(() => {});
+  reader = dec.readable.getReader();
+  let buf = "";
   try{
     for(;;){
-      const {value,done}=await reader.read(); if(done) break;
-      buf+=value; let i;
-      while((i=buf.indexOf("\n"))>=0){ const l=buf.slice(0,i).trim(); buf=buf.slice(i+1); if(l) handle(l); }
+      const { value, done } = await reader.read(); if(done) break;
+      buf += value; let i;
+      while((i = buf.indexOf("\n")) >= 0){
+        const l = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+        if(l) handle(l);
+      }
     }
-  }catch(e){ log("Serial error: "+e.message); }
-  await disconnect(true);
+  }catch(e){ log("Serial error: " + e.message); }
+  await disconnect();
 }
-async function disconnect(fromLoop){
+async function disconnect(){
   if(!port) return;
-  const p=port; port=null;
+  const p = port; port = null;
   try{ if(reader) await reader.cancel(); }catch(_){}
   try{ if(piped) await piped; }catch(_){}
   try{ await p.close(); }catch(_){}
-  reader=null; piped=null; lastKey=null;
-  $("bConn").textContent="Connect Arduino"; $("bConn").classList.remove("on");
-  setStatus("Disconnected"); log("Disconnected");
+  reader = null; piped = null; lastKey = null;
+  hasArduinoTotal = false; hasArduinoRsn = false;
+  $("bConn").textContent = "Connect Arduino"; $("bConn").classList.remove("on");
+  setStatus("Disconnected", "warn");
+  log("Disconnected");
 }
-$("bConn").onclick=()=> port ? disconnect() : connect();
+$("bConn").onclick = () => port ? disconnect() : connect();
 
-// ---------- notices ----------
-let noticeT=0, noticeSticky=false;
-function notice(t, sticky=false){
-  const el=$("notice");
-  el.textContent=t;
-  el.classList.toggle("alert", sticky);
-  noticeSticky=sticky;
-  noticeT=sticky?Infinity:performance.now()+7000;
+// ---------- Demo mode (exact 1-to-1 mirror of smart_street_light.ino) ----------
+let qA = [], qB = [];
+let tLearn = 0, holdStartA = 0, holdStartB = 0;
+
+function clearDemoTracking(){
+  qA = []; qB = [];
+  S.a = 0; S.b = 0; S.win = 0;
+  S.alA = false; S.alB = false;
+  S.hlA = false; S.hlB = false;
+  prevAnyAlert = false; prevAnyHold = false;
 }
 
-// ---------- demo mode (mirrors the Arduino AI + segment logic) ----------
-const STALE_MS=15000, LEARN_MS=10000;
-let tA=0, tB=0, tLearn=0, tIr1=0;
-const demoBase=()=>!S.night?0:(S.ema>=3?90:S.ema>=1.5?55:25);
+function qPushDemo(q, ts){
+  let overflow = false;
+  if(q.length >= QUEUE_CAP){ q.shift(); overflow = true; }
+  q.push(ts);
+  return !overflow;
+}
+
+function demoUpdateSegmentHealth(q, avgMs, seg, now){
+  const isA = seg === "A";
+  let alert = isA ? S.alA : S.alB;
+  let hold = isA ? S.hlA : S.hlB;
+  let holdStart = isA ? holdStartA : holdStartB;
+
+  if(hold && (now - holdStart >= EMERGENCY_HOLD_MS)){
+    hold = false;
+    log(`Emergency hold ${seg} ended`);
+  }
+  if(q.length > 0 && (now - q[0] >= STALE_MS)){
+    q.shift();
+    hold = true;
+    holdStart = now;
+    alert = false;
+    log(`Stale ${seg} -> reset (emergency hold 10s)`);
+  }
+  const warnMs = warnThresholdMs(avgMs);
+  const stalled = q.length > 0 && (now - q[0] >= warnMs);
+  if(stalled && !alert){
+    alert = true;
+    log(`WARN: Possible stopped/damaged vehicle in segment ${seg}`);
+  } else if(!stalled){
+    alert = false;
+  }
+
+  if(isA){ S.alA = alert; S.hlA = hold; holdStartA = holdStart; }
+  else   { S.alB = alert; S.hlB = hold; holdStartB = holdStart; }
+}
+
+function demoCompleteWindow(now){
+  tLearn = now;
+  S.ema = 0.5 * S.ema + 0.5 * S.win;
+  S.wins++;
+  S.learn = S.wins < INITIAL_LEARN_WINDOWS;
+  S.cls = clsFromEma(S.ema);
+  S.base = baseFromEma(S.night, S.ema);
+  log(`LEARN -> win=${S.win} ema=${S.ema.toFixed(2)} cls=${S.cls} base=${S.base} mode=${S.learn?"LEARNING":"ADAPTIVE"}`);
+  S.win = 0;
+}
+
 function demoTick(now){
-  if(!demo||!S.night) return;
-  if(now-tLearn>=LEARN_MS){
-    tLearn=now; S.ema=0.5*S.ema+0.5*S.win; S.base=demoBase();
-    log(`LEARN -> win=${S.win} ema=${S.ema.toFixed(2)} base=${S.base}`);
-    S.win=0;
-  }
-  S.base=demoBase();
-  const warnMs=Math.max(7000,Math.min(11000,S.avgMs*2.5));
-  const stalled=(S.a>0&&now-tA>=warnMs)||(S.b>0&&now-tB>=warnMs);
-  if(stalled&&!S.alert){
-    S.alert=true;
-    log("WARN: Possible stopped/damaged vehicle in segment");
-    notice("Alert: possible stopped or damaged vehicle in a road segment",true);
-  }else if(S.a===0&&S.b===0){
-    S.alert=false;
-  }
-  if(S.a>0&&now-tA>=STALE_MS){ S.a=0; if(S.b===0) S.alert=false; log("Stale A -> reset"); notice("Stale: a car never reached IR2, segment A cleared after 15 s"); }
-  if(S.b>0&&now-tB>=STALE_MS){ S.b=0; if(S.a===0) S.alert=false; log("Stale B -> reset"); notice("Stale: a car never reached IR3, segment B cleared after 15 s"); }
+  if(!demo || !S.night) return;
+  if(now - tLearn >= LEARN_MS) demoCompleteWindow(now);
+  S.cls = clsFromEma(S.ema);
+  S.base = baseFromEma(true, S.ema);
+  demoUpdateSegmentHealth(qA, S.avgA, "A", now);
+  demoUpdateSegmentHealth(qB, S.avgB, "B", now);
+  S.a = qA.length; S.b = qB.length;
+  S.rsn = [0, 1, 2].map(deriveReasonForPole);
+  syncEmergencyNotice();
 }
+
+function demoTrigger(i, nw){
+  if(i === 0){
+    if(!qPushDemo(qA, nw)) log("  (Queue A full, oldest dropped)");
+    S.total++; S.win++;
+  } else if(i === 1){
+    if(qA.length > 0){
+      const enterTs = qA.shift();
+      const dt = nw - enterTs;
+      if(dt >= TRANSIT_MIN_MS && dt <= STALE_MS) S.avgA = 0.7 * S.avgA + 0.3 * dt;
+    } else {
+      S.total++; S.win++;
+      log("  (IR1 missed, assumed)");
+      notice("IR1 missed: vehicle counted at IR2");
+    }
+    if(!qPushDemo(qB, nw)) log("  (Queue B full, oldest dropped)");
+  } else {
+    if(qB.length > 0){
+      const enterTs = qB.shift();
+      const dt = nw - enterTs;
+      if(dt >= TRANSIT_MIN_MS && dt <= STALE_MS) S.avgB = 0.7 * S.avgB + 0.3 * dt;
+    } else if(qA.length > 0){
+      qA.shift();
+      log("  (IR2 missed, assumed)");
+      notice("IR2 missed: vehicle cleared at IR3");
+    } else {
+      log("  (IR1+IR2 missed, ignored)");
+      notice("IR3 fired with no vehicle on road, ignored");
+    }
+  }
+  S.a = qA.length; S.b = qB.length;
+  S.flash[i] = nw + 1000; S.hits[i]++;
+  log(`IR${i + 1} -> A=${S.a} B=${S.b}`);
+}
+
 function toggleDemo(){
   if(port) disconnect();
-  demo=!demo;
-  $("bDemo").classList.toggle("on",demo); $("bDemo").textContent=demo?"Exit demo":"Demo mode";
-  $("demoBar").classList.toggle("show",demo);
-  if(demo){ S.night=true; tLearn=performance.now(); S.base=demoBase(); setStatus("Demo mode: use the buttons above the road to simulate cars","#c084fc"); log("Demo mode started (night)"); }
-  else { S.a=S.b=0; S.win=0; S.base=0; S.alert=false; S.pwm=[0,0,0]; S.night=false; setStatus("Not connected"); log("Demo mode stopped"); }
-}
-$("bDemo").onclick=toggleDemo;
-function demoTrigger(i, nw){
-  if(i===0){ S.a++; S.total++; S.win++; tA=nw; tIr1=nw; }
-  else if(i===1){
-    if(S.a>0){
-      S.a--; tA=nw;
-      if(tIr1>0){ const dt=nw-tIr1; if(dt>=200&&dt<=STALE_MS) S.avgMs=0.7*S.avgMs+0.3*dt; }
-    } else { S.total++; S.win++; log("  (IR1 missed, assumed)"); notice("IR1 missed: the car was counted at IR2"); }
-    S.b++; tB=nw;
+  demo = !demo;
+  resetEnergy();
+  $("bDemo").classList.toggle("on", demo);
+  $("bDemo").textContent = demo ? "Exit demo" : "Demo mode";
+  $("demoBar").classList.toggle("show", demo);
+  if(demo){
+    clearDemoTracking();
+    S.night = true; S.total = 0; S.hits = [0, 0, 0];
+    S.ema = 0; S.wins = 0; S.learn = true; S.cls = "LOW";
+    S.avgA = 3000; S.avgB = 3000;
+    tLearn = performance.now();
+    S.base = baseFromEma(true, S.ema);
+    S.rsn = [0, 1, 2].map(deriveReasonForPole);
+    setStatus("Demo mode: simulating updated Arduino logic", "demo");
+    log("Demo mode started (night, FIFO 8-slot queues)");
   } else {
-    if(S.b>0){ S.b--; tB=nw; }
-    else if(S.a>0){ S.a--; tA=nw; log("  (IR2 missed, assumed)"); notice("IR2 missed: the car was cleared at IR3"); }
-    else { log("  (IR1+IR2 missed, ignored)"); notice("IR3 fired with no car on the road, ignored"); }
+    clearDemoTracking();
+    S.night = false; S.base = 0; S.pwm = [0, 0, 0]; S.rsn = [0, 0, 0];
+    S.wins = 0; S.learn = true; S.ema = 0; S.cls = "LOW";
+    setStatus("Not connected", "warn");
+    log("Demo mode stopped");
   }
-  if(S.a===0&&S.b===0) S.alert=false;
-  S.flash[i]=nw+1000; S.hits[i]++;
-  log(`IR${i+1} -> A=${S.a} B=${S.b}`);
 }
-$("demoBar").onclick=e=>{
-  const d=e.target.dataset.d; if(d===undefined) return;
-  const nw=performance.now();
-  if(d==="n"){ S.night=!S.night; if(!S.night){ S.a=S.b=0; S.win=0; S.base=0; S.alert=false; } else { tLearn=nw; S.base=demoBase(); } log(S.night?"-> NIGHT":"-> DAY"); return; }
-  if(!S.night){ log("Ignored IR trigger in daytime (toggle to night first)"); return; }
-  if(d==="rush"){
-    for(let k=0;k<4;k++) demoTrigger(0,nw);
-    S.ema=0.5*S.ema+0.5*S.win; S.base=demoBase();
-    log(`LEARN -> win=${S.win} ema=${S.ema.toFixed(2)} base=${S.base}`);
-    S.win=0;
+$("bDemo").onclick = toggleDemo;
+
+$("demoBar").onclick = e => {
+  const d = e.target.dataset.d; if(d === undefined) return;
+  const nw = performance.now();
+  if(d === "n"){
+    S.night = !S.night;
+    if(!S.night){ clearDemoTracking(); S.base = 0; S.rsn = [0, 0, 0]; }
+    else { tLearn = nw; S.base = baseFromEma(true, S.ema); S.rsn = [0, 1, 2].map(deriveReasonForPole); }
+    log(S.night ? "-> NIGHT" : "-> DAY");
     return;
   }
-  if(d==="stop"){
-    if(S.a===0&&S.b===0) demoTrigger(0,nw);
-    tA=nw-8500; S.alert=true;
-    log("WARN: Possible stopped/damaged vehicle in segment");
-    notice("Alert: possible stopped or damaged vehicle in a road segment",true);
+  if(!S.night){ log("Ignored IR trigger in daytime (switch to night first)"); return; }
+  if(d === "rush"){
+    for(let k = 0; k < 4; k++) demoTrigger(0, nw);
+    demoCompleteWindow(nw);
+    return;
+  }
+  if(d === "stop"){
+    if(qA.length === 0 && qB.length === 0) demoTrigger(0, nw);
+    if(qA.length > 0){ qA[0] = nw - 8500; S.alA = true; log("WARN: Possible stopped/damaged vehicle in segment A"); }
+    else { qB[0] = nw - 8500; S.alB = true; log("WARN: Possible stopped/damaged vehicle in segment B"); }
+    S.a = qA.length; S.b = qB.length;
+    S.rsn = [0, 1, 2].map(deriveReasonForPole);
+    syncEmergencyNotice();
     return;
   }
   demoTrigger(+d, nw);
 };
+
 function demoFade(dt){
   if(!demo) return;
-  let t=[0,0,0];
-  if(S.night){
-    const tot=S.a+S.b, b=demoBase();
-    if(tot>=3||(S.ema>=4&&tot>=2)) t=[255,255,255];
-    else t=[S.a,tot,S.b].map(n=>n>=1?140:b);
-  }
-  const step=300*dt/1000;   // same speed as the Arduino fade (3 PWM per 10 ms)
-  for(let i=0;i<3;i++){
-    const d=t[i]-S.pwm[i];
-    S.pwm[i]=Math.abs(d)<=step?t[i]:S.pwm[i]+Math.sign(d)*step;
+  const targets = [0, 1, 2].map(i => {
+    const r = S.rsn[i];
+    if(r === RSN.DAY_OFF) return 0;
+    if(r === RSN.STOPPED_ALERT || r === RSN.EMERGENCY_HOLD || r === RSN.HEAVY_MAX) return 255;
+    if(r === RSN.VEHICLE) return 140;
+    return baseFromEma(true, S.ema);
+  });
+  const step = 300 * dt / 1000;
+  for(let i = 0; i < 3; i++){
+    const d = targets[i] - S.pwm[i];
+    S.pwm[i] = Math.abs(d) <= step ? targets[i] : S.pwm[i] + Math.sign(d) * step;
   }
 }
 
 // ---------- drawing ----------
-const cv=$("cv"), ctx=cv.getContext("2d");
-let W=600,H=205,dpr=1;
-function resize(){ dpr=window.devicePixelRatio||1; W=cv.clientWidth; H=cv.clientHeight; cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); }
+const cv = $("cv"), ctx = cv.getContext("2d");
+let W = 600, H = 205, dpr = 1;
+function resize(){ dpr = window.devicePixelRatio || 1; W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
 new ResizeObserver(resize).observe(cv); resize();
-function lerp(c1,c2,t){ t=Math.max(0,Math.min(1,t)); const p=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)); const a=p(c1),b=p(c2); return "#"+a.map((v,i)=>Math.round(v+(b[i]-v)*t).toString(16).padStart(2,"0")).join(""); }
-const R=(x,y,w,h,f,s,lw)=>{ ctx.fillStyle=f; ctx.fillRect(x,y,w,h); if(s){ ctx.strokeStyle=s; ctx.lineWidth=lw||1; ctx.strokeRect(x,y,w,h); } };
-const L=(x1,y1,x2,y2,c,w,dash)=>{ ctx.strokeStyle=c; ctx.lineWidth=w; ctx.setLineDash(dash||[]); ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.setLineDash([]); };
-const O=(x,y,rx,ry,f,s)=>{ ctx.beginPath(); ctx.ellipse(x,y,rx,ry,0,0,7); ctx.fillStyle=f; ctx.fill(); if(s){ ctx.strokeStyle=s; ctx.lineWidth=1; ctx.stroke(); } };
-let FONT="sans-serif"; const initFont=()=>{ FONT=getComputedStyle(document.body).fontFamily; }; initFont();
-const T=(x,y,s,c,f)=>{ ctx.fillStyle=c; ctx.font=f||("600 12px "+FONT); ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(s,x,y); };
+function lerp(c1, c2, t){ t = Math.max(0, Math.min(1, t)); const p = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); const a = p(c1), b = p(c2); return "#" + a.map((v, i) => Math.round(v + (b[i] - v) * t).toString(16).padStart(2, "0")).join(""); }
+const R = (x, y, w, h, f, s, lw) => { ctx.fillStyle = f; ctx.fillRect(x, y, w, h); if(s){ ctx.strokeStyle = s; ctx.lineWidth = lw || 1; ctx.strokeRect(x, y, w, h); } };
+const L = (x1, y1, x2, y2, c, w, dash) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.setLineDash(dash || []); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]); };
+const O = (x, y, rx, ry, f, s) => { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7); ctx.fillStyle = f; ctx.fill(); if(s){ ctx.strokeStyle = s; ctx.lineWidth = 1; ctx.stroke(); } };
+let FONT = "sans-serif"; const initFont = () => { FONT = getComputedStyle(document.body).fontFamily; }; initFont();
+const T = (x, y, s, c, f) => { ctx.fillStyle = c; ctx.font = f || ("600 12px " + FONT); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(s, x, y); };
 
-// ---------- animated cars (positions follow the A/B counts) ----------
-const fleet=[]; let carId=0;
-const CAR_COLORS=[["#38bdf8","#0284c7","#7dd3fc"],["#f472b6","#be185d","#f9a8d4"],["#a3e635","#4d7c0f","#d9f99d"],["#fb923c","#c2410c","#fdba74"]];
-const gx=()=>{ const span=W-120; return [60+span*.02,60+span*.40,60+span*.96]; };
+// ---------- animated cars ----------
+const fleet = []; let carId = 0;
+const CAR_COLORS = [["#38bdf8","#0284c7","#7dd3fc"],["#f472b6","#be185d","#f9a8d4"],["#a3e635","#4d7c0f","#d9f99d"],["#fb923c","#c2410c","#fdba74"]];
+const gx = () => { const span = W - 120; return [60 + span * .02, 60 + span * .40, 60 + span * .96]; };
 function reconcile(){
-  if(!S.night){ fleet.length=0; return; }
-  const xi=gx(), seg=k=>fleet.filter(c=>c.seg===k).sort((p,q)=>q.x-p.x);
-  const A=seg("A"), B=seg("B");
-  while(A.length>S.a){ const c=A.shift(); if(B.length<S.b){ c.seg="B"; B.push(c); } else c.seg="out"; }
-  while(B.length>S.b) B.shift().seg="out";
-  while(A.length<S.a){ const c={x:xi[0]-24,seg:"A",id:carId++}; fleet.push(c); A.push(c); }
-  while(B.length<S.b){ const c={x:xi[1]+10,seg:"B",id:carId++}; fleet.push(c); B.push(c); }
+  if(!S.night){ fleet.length = 0; return; }
+  const xi = gx(), seg = k => fleet.filter(c => c.seg === k).sort((p, q) => q.x - p.x);
+  const A = seg("A"), B = seg("B");
+  while(A.length > S.a){ const c = A.shift(); if(B.length < S.b){ c.seg = "B"; B.push(c); } else c.seg = "out"; }
+  while(B.length > S.b) B.shift().seg = "out";
+  while(A.length < S.a){ const c = { x: xi[0] - 24, seg: "A", id: carId++ }; fleet.push(c); A.push(c); }
+  while(B.length < S.b){ const c = { x: xi[1] + 10, seg: "B", id: carId++ }; fleet.push(c); B.push(c); }
 }
 function moveCars(dt){
-  const xi=gx(), s=dt/1000;
-  for(const k of ["A","B"]){
-    const lim=(k==="A"?xi[1]:xi[2])-30;
-    const list=fleet.filter(c=>c.seg===k).sort((p,q)=>q.x-p.x);
-    list.forEach((c,i)=>{
-      const target=i===0?lim:Math.min(lim,list[i-1].x-40), d=target-c.x;
-      c.x+=Math.sign(d)*Math.min(Math.abs(d),70*s);
+  const xi = gx(), s = dt / 1000;
+  for(const k of ["A", "B"]){
+    const lim = (k === "A" ? xi[1] : xi[2]) - 30;
+    const list = fleet.filter(c => c.seg === k).sort((p, q) => q.x - p.x);
+    list.forEach((c, i) => {
+      const target = i === 0 ? lim : Math.min(lim, list[i - 1].x - 40), d = target - c.x;
+      c.x += Math.sign(d) * Math.min(Math.abs(d), 70 * s);
     });
   }
-  for(const c of fleet) if(c.seg==="out") c.x+=220*s;
-  for(let i=fleet.length-1;i>=0;i--) if(fleet[i].x>W+40) fleet.splice(i,1);
+  for(const c of fleet) if(c.seg === "out") c.x += 220 * s;
+  for(let i = fleet.length - 1; i >= 0; i--) if(fleet[i].x > W + 40) fleet.splice(i, 1);
 }
-function drawCar(c,y){
-  const col=CAR_COLORS[c.id%4], cx=c.x;
-  if(S.night){ ctx.beginPath(); ctx.moveTo(cx+17,y); ctx.lineTo(cx+62,y-10); ctx.lineTo(cx+62,y+12); ctx.closePath(); ctx.fillStyle="rgba(254,240,138,.16)"; ctx.fill(); }
-  R(cx-16,y-6,32,14,col[0],col[1]); R(cx-10,y-12,18,6,col[2]);
-  O(cx+15,y,2.5,3,"#fef08a"); O(cx-8,y+8,3.5,3.5,"#0f172a","#94a3b8"); O(cx+8,y+8,3.5,3.5,"#0f172a","#94a3b8");
+function drawCar(c, y){
+  const col = CAR_COLORS[c.id % 4], cx = c.x;
+  if(S.night){ ctx.beginPath(); ctx.moveTo(cx + 17, y); ctx.lineTo(cx + 62, y - 10); ctx.lineTo(cx + 62, y + 12); ctx.closePath(); ctx.fillStyle = "rgba(254,240,138,.16)"; ctx.fill(); }
+  R(cx - 16, y - 6, 32, 14, col[0], col[1]); R(cx - 10, y - 12, 18, 6, col[2]);
+  O(cx + 15, y, 2.5, 3, "#fef08a"); O(cx - 8, y + 8, 3.5, 3.5, "#0f172a", "#94a3b8"); O(cx + 8, y + 8, 3.5, 3.5, "#0f172a", "#94a3b8");
 }
 
-let tN=0;
+let tN = 0;
 function draw(now){
-  const k=tN, M=(a,b)=>lerp(a,b,k), F=(w,z)=>w+" "+z+"px "+FONT;
-  ctx.clearRect(0,0,W,H);
-  const roadBot=H-24, roadTop=roadBot-Math.round(H*.27), hor=roadTop;
-  const sg=ctx.createLinearGradient(0,0,0,hor);
-  sg.addColorStop(0,M("#8fc6ee","#03060f")); sg.addColorStop(1,M("#e4f1fa","#18264a"));
-  ctx.fillStyle=sg; ctx.fillRect(0,0,W,hor);
-  if(k>.02) for(let i=0;i<34;i++){ ctx.fillStyle=`rgba(255,255,255,${k*(.25+.5*((i*37)%10)/10)})`; ctx.fillRect((i*131)%W,8+(i*53)%(hor*.55),1.6,1.6); }
-  const sx=W-84, sy=52;
-  if(k<.98){ const a=1-k, rg=ctx.createRadialGradient(sx,sy,6,sx,sy,60); rg.addColorStop(0,`rgba(255,214,90,${.55*a})`); rg.addColorStop(1,"rgba(255,214,90,0)"); ctx.fillStyle=rg; ctx.fillRect(sx-60,sy-60,120,120); ctx.globalAlpha=a; O(sx,sy,18,18,"#ffd24a"); ctx.globalAlpha=1; }
-  if(k>.02){ ctx.globalAlpha=k; O(sx,sy,15,15,"#e9eff9"); O(sx-5,sy-3,3,3,"#cfd8e8"); O(sx+5,sy+5,2.4,2.4,"#cfd8e8"); ctx.globalAlpha=1; }
-  for(let i=0,x=-10;x<W;i++){
-    const bw=36+(i*19)%34, bh=28+(i*37)%Math.max(40,hor*.5);
-    R(x,hor-bh,bw,bh,M("#b9c9d9","#0a1224"));
-    if(k>.05) for(let r=0;r<Math.floor(bh/11);r++) for(let c=0;c<Math.floor(bw/10);c++) if((i*7+r*5+c*3)%4===0){ ctx.fillStyle=`rgba(255,200,110,${k*.8})`; ctx.fillRect(x+4+c*10,hor-bh+5+r*11,4,5); }
-    x+=bw+4;
+  const k = tN, M = (a, b) => lerp(a, b, k), F = (w, z) => w + " " + z + "px " + FONT;
+  ctx.clearRect(0, 0, W, H);
+  const roadBot = H - 24, roadTop = roadBot - Math.round(H * .27), hor = roadTop;
+  const sg = ctx.createLinearGradient(0, 0, 0, hor);
+  sg.addColorStop(0, M("#8fc6ee", "#03060f")); sg.addColorStop(1, M("#e4f1fa", "#18264a"));
+  ctx.fillStyle = sg; ctx.fillRect(0, 0, W, hor);
+  if(k > .02) for(let i = 0; i < 34; i++){ ctx.fillStyle = `rgba(255,255,255,${k * (.25 + .5 * ((i * 37) % 10) / 10)})`; ctx.fillRect((i * 131) % W, 8 + (i * 53) % (hor * .55), 1.6, 1.6); }
+  const sx = W - 84, sy = 52;
+  if(k < .98){ const a = 1 - k, rg = ctx.createRadialGradient(sx, sy, 6, sx, sy, 60); rg.addColorStop(0, `rgba(255,214,90,${.55 * a})`); rg.addColorStop(1, "rgba(255,214,90,0)"); ctx.fillStyle = rg; ctx.fillRect(sx - 60, sy - 60, 120, 120); ctx.globalAlpha = a; O(sx, sy, 18, 18, "#ffd24a"); ctx.globalAlpha = 1; }
+  if(k > .02){ ctx.globalAlpha = k; O(sx, sy, 15, 15, "#e9eff9"); O(sx - 5, sy - 3, 3, 3, "#cfd8e8"); O(sx + 5, sy + 5, 2.4, 2.4, "#cfd8e8"); ctx.globalAlpha = 1; }
+  for(let i = 0, x = -10; x < W; i++){
+    const bw = 36 + (i * 19) % 34, bh = 28 + (i * 37) % Math.max(40, hor * .5);
+    R(x, hor - bh, bw, bh, M("#b9c9d9", "#0a1224"));
+    if(k > .05) for(let r = 0; r < Math.floor(bh / 11); r++) for(let c = 0; c < Math.floor(bw / 10); c++) if((i * 7 + r * 5 + c * 3) % 4 === 0){ ctx.fillStyle = `rgba(255,200,110,${k * .8})`; ctx.fillRect(x + 4 + c * 10, hor - bh + 5 + r * 11, 4, 5); }
+    x += bw + 4;
   }
-  R(0,roadTop,W,roadBot-roadTop,M("#4b5668","#151c2a"));
-  R(0,roadTop,W,3,M("#d3dce6","#2b3752"));
-  R(0,roadBot,W,H-roadBot,M("#b4c1cf","#0a101c"));
-  const lane=(roadTop+roadBot)/2;
-  for(let x=18;x<W;x+=44) L(x,lane,x+22,lane,M("#eef3f8","#5a667f"),2);
+  R(0, roadTop, W, roadBot - roadTop, M("#4b5668", "#151c2a"));
+  R(0, roadTop, W, 3, M("#d3dce6", "#2b3752"));
+  R(0, roadBot, W, H - roadBot, M("#b4c1cf", "#0a101c"));
+  const lane = (roadTop + roadBot) / 2;
+  for(let x = 18; x < W; x += 44) L(x, lane, x + 22, lane, M("#eef3f8", "#5a667f"), 2);
 
-  const span=W-120;
-  const xi=[60+span*.02,60+span*.40,60+span*.96];
-  const xp=[60+span*.21,60+span*.59,60+span*.78];
-  const segC=M("#1e4a70","#a9c8ee");
-  [[0,1,S.a,"A"],[1,2,S.b,"B"]].forEach(([i,j,n,nm])=>{
-    const x1=xi[i]+8, x2=xi[j]-8;
-    L(x1,34,x2,34,segC,1.5); L(x1,29,x1,39,segC,1.5); L(x2,29,x2,39,segC,1.5);
-    T((x1+x2)/2,19,`Segment ${nm}   ${n} ${n===1?"car":"cars"}`,segC,F(600,13));
+  const span = W - 120;
+  const xi = [60 + span * .02, 60 + span * .40, 60 + span * .96];
+  const xp = [60 + span * .21, 60 + span * .59, 60 + span * .78];
+  const segDefs = [
+    [0, 1, S.a, "A", S.alA, S.hlA],
+    [1, 2, S.b, "B", S.alB, S.hlB]
+  ];
+  segDefs.forEach(([i, j, n, nm, al, hl]) => {
+    const x1 = xi[i] + 8, x2 = xi[j] - 8;
+    const segC = al ? M("#b42318", "#ff8576") : hl ? M("#a85a00", "#fbbf24") : M("#1e4a70", "#a9c8ee");
+    L(x1, 34, x2, 34, segC, al || hl ? 2.2 : 1.5);
+    L(x1, 29, x1, 39, segC, 1.5); L(x2, 29, x2, 39, segC, 1.5);
+    const suffix = al ? " · EMERGENCY" : hl ? " · HOLD" : "";
+    T((x1 + x2) / 2, 19, `Segment ${nm}   ${n} ${n === 1 ? "car" : "cars"}${suffix}`, segC, F(600, 13));
   });
 
-  xp.forEach((px,i)=>{
-    const v=S.disp[i], b=v/255, hx=px+16, hy=66;
-    L(px,roadTop+2,px,hy,M("#5b6b80","#7b8aa3"),4); L(px,hy+2,hx,hy+2,M("#5b6b80","#7b8aa3"),3);
-    if(v>1){
-      const sp=38+34*b, cg=ctx.createLinearGradient(0,hy,0,roadBot);
-      cg.addColorStop(0,`rgba(255,196,80,${.12+.5*b})`); cg.addColorStop(1,`rgba(255,196,80,${.04+.1*b})`);
-      ctx.beginPath(); ctx.moveTo(hx-5,hy+6); ctx.lineTo(hx+5,hy+6); ctx.lineTo(hx+sp,roadBot-2); ctx.lineTo(hx-sp,roadBot-2); ctx.closePath(); ctx.fillStyle=cg; ctx.fill();
-      ctx.beginPath(); ctx.ellipse(hx,roadTop+(roadBot-roadTop)*.62,sp*.95,9,0,0,7); ctx.fillStyle=`rgba(255,205,110,${.1+.28*b})`; ctx.fill();
-      const rg=ctx.createRadialGradient(hx,hy+2,2,hx,hy+2,36); rg.addColorStop(0,`rgba(255,214,120,${.6*b})`); rg.addColorStop(1,"rgba(255,214,120,0)"); ctx.fillStyle=rg; ctx.fillRect(hx-36,hy-34,72,72);
+  xp.forEach((px, i) => {
+    const v = S.disp[i], b = v / 255, hx = px + 16, hy = 66;
+    const emer = S.rsn[i] === RSN.STOPPED_ALERT || S.rsn[i] === RSN.EMERGENCY_HOLD;
+    L(px, roadTop + 2, px, hy, M("#5b6b80", "#7b8aa3"), 4); L(px, hy + 2, hx, hy + 2, M("#5b6b80", "#7b8aa3"), 3);
+    if(v > 1){
+      const sp = 38 + 34 * b, cg = ctx.createLinearGradient(0, hy, 0, roadBot);
+      const rgb = emer ? "255,220,170" : "255,196,80";
+      cg.addColorStop(0, `rgba(${rgb},${.12 + .5 * b})`); cg.addColorStop(1, `rgba(${rgb},${.04 + .1 * b})`);
+      ctx.beginPath(); ctx.moveTo(hx - 5, hy + 6); ctx.lineTo(hx + 5, hy + 6); ctx.lineTo(hx + sp, roadBot - 2); ctx.lineTo(hx - sp, roadBot - 2); ctx.closePath(); ctx.fillStyle = cg; ctx.fill();
+      ctx.beginPath(); ctx.ellipse(hx, roadTop + (roadBot - roadTop) * .62, sp * .95, 9, 0, 0, 7); ctx.fillStyle = `rgba(${rgb},${.1 + .28 * b})`; ctx.fill();
+      const rg = ctx.createRadialGradient(hx, hy + 2, 2, hx, hy + 2, 36); rg.addColorStop(0, `rgba(255,214,120,${.6 * b})`); rg.addColorStop(1, "rgba(255,214,120,0)"); ctx.fillStyle = rg; ctx.fillRect(hx - 36, hy - 34, 72, 72);
     }
-    O(hx,hy+2,8,4.5,v>1?lerp("#6b7280","#fff1b8",b):M("#8794a8","#3b4558"),M("#6b7a90","#566178"));
-    T(px,H-11,`Pole ${i+1}   ${Math.round(v*100/255)}%`,v>1?M("#7a4a00","#ffd37a"):M("#5a6a7e","#6f7d93"),F(600,12));
+    O(hx, hy + 2, 8, 4.5, v > 1 ? lerp("#6b7280", "#fff1b8", b) : M("#8794a8", "#3b4558"), emer ? M("#b42318", "#ff8576") : M("#6b7a90", "#566178"));
+    const lTag = emer ? " · E" : "";
+    T(px, H - 11, `Pole ${i + 1}   ${Math.round(v * 100 / 255)}%${lTag}`, emer ? M("#b42318", "#ff8576") : v > 1 ? M("#7a4a00", "#ffd37a") : M("#5a6a7e", "#6f7d93"), F(600, 12));
   });
 
-  [0,1,2].forEach(i=>{
-    const on=now<S.flash[i], x=xi[i], col=on?M("#0b7a55","#3ddc97"):M("#7d8da3","#3a4660");
-    L(x,roadTop,x,roadBot,col,2,[3,4]); R(x-5,roadTop-10,10,10,col); R(x-5,roadBot,10,6,col);
-    const cy=roadTop-36;
-    R(x-22,cy,44,18,on?M("#0b7a55","#3ddc97"):M("#ffffff","#0d1422"),M("#c3cedb","#27334a"));
-    T(x,cy+10,`IR${i+1}`,on?M("#ffffff","#04180f"):M("#0e1a2b","#e9eef6"),F(600,12));
+  [0, 1, 2].forEach(i => {
+    const on = now < S.flash[i], x = xi[i], col = on ? M("#0b7a55", "#3ddc97") : M("#7d8da3", "#3a4660");
+    L(x, roadTop, x, roadBot, col, 2, [3, 4]); R(x - 5, roadTop - 10, 10, 10, col); R(x - 5, roadBot, 10, 6, col);
+    const cy = roadTop - 36;
+    R(x - 22, cy, 44, 18, on ? M("#0b7a55", "#3ddc97") : M("#ffffff", "#0d1422"), M("#c3cedb", "#27334a"));
+    T(x, cy + 10, `IR${i + 1}`, on ? M("#ffffff", "#04180f") : M("#0e1a2b", "#e9eef6"), F(600, 12));
   });
-  fleet.forEach(c=>drawCar(c,lane-10));
+  fleet.forEach(c => drawCar(c, lane - 10));
 }
 
 // ---------- widgets ----------
-const LAB=["Off","AI standby","Car nearby","Max, heavy traffic"];
-const lvl=p=>p<=.5?0:p<=95?1:p<200?2:3;
-let theme="";
+function systemDecision(){
+  if(!S.night) return { k: "day", title: "Daytime Off", why: "LDR detects daylight; all lamps remain off" };
+  if(S.alA || S.alB){
+    const w = S.alA && S.alB ? "segments A and B" : S.alA ? "segment A" : "segment B";
+    return { k: "alert", title: "Possible Stopped Vehicle", why: `Oldest car exceeded transit threshold in ${w}; affected poles forced to 100%` };
+  }
+  if(S.hlA || S.hlB){
+    const w = S.hlA && S.hlB ? "segments A and B" : S.hlA ? "segment A" : "segment B";
+    return { k: "hold", title: "Emergency Hold", why: `Holding 100% for 10 s after stale tracking cleared in ${w}` };
+  }
+  const tot = S.a + S.b;
+  if(S.rsn.includes(RSN.HEAVY_MAX)){
+    return { k: "heavy", title: "Heavy Traffic", why: tot >= 3 ? `${tot} cars on the road (3+ rule); all lamps at 100%` : `EMA ${S.ema.toFixed(2)} >= 4.0 with ${tot} cars; all lamps boosted to 100%` };
+  }
+  if(S.rsn.includes(RSN.VEHICLE)){
+    return { k: "car", title: "Vehicle Detected", why: "Active zone lamps raised to 55%; empty zones stay at adaptive standby" };
+  }
+  const pct = Math.round((S.base || baseFromEma(true, S.ema)) * 100 / 255);
+  return { k: "low", title: `${S.cls === "HEAVY" ? "Heavy" : S.cls === "MODERATE" ? "Moderate" : "Low"} Traffic`, why: `No active cars; all lamps at ${pct}% adaptive standby (EMA ${S.ema.toFixed(2)})` };
+}
+
+let theme = "";
 function widgets(now){
-  if(noticeSticky&&!S.alert){ noticeSticky=false; $("notice").textContent=""; $("notice").classList.remove("alert"); }
-  else if(!noticeSticky&&now>noticeT){ $("notice").textContent=""; $("notice").classList.remove("alert"); }
-  const th=S.night?"night":"day";
-  if(th!==theme){ theme=th; document.body.dataset.theme=th; }
-  $("modeTxt").textContent=S.night?"Night, lights on":"Day, lights off";
-  const act=S.a+S.b, heavy=act>=3||(S.ema>=4&&act>=2);
-  $("sAct").textContent=act; $("sA").textContent=S.a; $("sB").textContent=S.b; $("sT").textContent=S.total;
-  $("sActSub").textContent=!S.night?"Lights off in daylight":S.alert?"Warning: stalled vehicle in segment":heavy?"Heavy traffic, all lamps at max":act>=1?"Lamps following traffic":`Quiet road, standby ${S.base||25} PWM`;
-  const cat=S.ema>=3?"Busy pattern (90 PWM)":S.ema>=1.5?"Moderate pattern (55 PWM)":"Quiet pattern (25 PWM)";
-  $("aEma").textContent=S.ema.toFixed(2); $("aEmaSub").textContent=cat;
-  $("aBase").textContent=`${S.base} PWM`; $("aBaseSub").textContent=S.night?`${Math.round(S.base*100/255)}% duty cycle`:"Daytime, off";
-  $("aWin").textContent=S.win;
-  $("aAvg").textContent=`${(S.avgMs/1000).toFixed(2)} s`;
-  $("aAlert").textContent=S.alert?"Stopped car alert!":"Normal flow";
-  $("aiPanel").classList.toggle("warn",S.alert);
-  const basePct=((S.base||25)/255*100).toFixed(1)+"%";
-  for(let i=0;i<3;i++){
-    const v=S.disp[i], l=lvl(v), f=$("pf"+i), e=$("pl"+i);
-    f.style.width=(v/255*100)+"%"; f.dataset.s=l; e.dataset.s=l; e.textContent=LAB[l];
-    $("bn"+i).style.left=basePct;
-    $("pv"+i).textContent=`${Math.round(v*100/255)}%  ${Math.round(v)}/255`;
-    const hit=now<S.flash[i], t=$("it"+i);
-    t.textContent=hit?"Car detected":"Clear"; t.classList.toggle("hit",hit);
-    $("ic"+i).textContent=S.hits[i]+(S.hits[i]===1?" trigger":" triggers");
+  const anyAlert = S.alA || S.alB;
+  const anyHold = S.hlA || S.hlB;
+  if(noticeSticky && !anyAlert && !anyHold){
+    noticeSticky = false;
+    $("notice").textContent = "";
+    $("notice").classList.remove("alert");
+  } else if(!noticeSticky && now > noticeT){
+    $("notice").textContent = "";
+    $("notice").classList.remove("alert");
+  }
+
+  const th = S.night ? "night" : "day";
+  if(th !== theme){ theme = th; document.body.dataset.theme = th; }
+  $("modeTxt").textContent = S.night ? "Night, lights on" : "Day, lights off";
+
+  const act = S.a + S.b;
+  const dec = systemDecision();
+  $("sAct").textContent = act;
+  $("sA").textContent = S.a;
+  $("sB").textContent = S.b;
+  $("sT").textContent = S.total;
+  $("sActSub").textContent = dec.title;
+  $("sASub").textContent = S.alA ? "Emergency: stalled car" : S.hlA ? "Hold: 100% for 10 s" : `Avg transit ${(S.avgA / 1000).toFixed(2)} s`;
+  $("sBSub").textContent = S.alB ? "Emergency: stalled car" : S.hlB ? "Hold: 100% for 10 s" : `Avg transit ${(S.avgB / 1000).toFixed(2)} s`;
+
+  const clsEl = $("aCls");
+  clsEl.textContent = S.cls;
+  clsEl.dataset.cls = S.cls;
+  $("aEmaSub").textContent = `EMA ${S.ema.toFixed(2)} cars / 10 s`;
+
+  const modeEl = $("aMode");
+  modeEl.textContent = S.learn ? "Learning" : "Adaptive Mode";
+  modeEl.dataset.mode = S.learn ? "learn" : "adapt";
+  $("aModeSub").textContent = S.learn ? `${S.wins}/${INITIAL_LEARN_WINDOWS} initial windows (30 s)` : `${S.wins} windows · continuous EMA`;
+
+  $("aBase").textContent = `${S.base} PWM`;
+  $("aBaseSub").textContent = S.night ? `${Math.round(S.base * 100 / 255)}% duty · Win: ${S.win}` : `Daytime, off · Win: ${S.win}`;
+
+  if(energyFull > 0){
+    const pct = Math.max(0, Math.min(100, (1 - energyUsed / energyFull) * 100));
+    const avgDuty = energyUsed / energyFull * 100;
+    $("aSave").textContent = `${pct.toFixed(1)}%`;
+    $("aSaveSub").textContent = S.night ? `Night avg ${avgDuty.toFixed(0)}% vs 100%` : `Saved (nighttime only)`;
+  } else {
+    $("aSave").textContent = "—";
+    $("aSaveSub").textContent = "Nighttime only vs. 100%";
+  }
+
+  const rEl = $("aReason");
+  rEl.textContent = dec.title;
+  rEl.dataset.k = dec.k;
+  $("aWhy").textContent = dec.why;
+  $("aTransit").textContent = `Avg transit · A: ${(S.avgA / 1000).toFixed(2)} s · B: ${(S.avgB / 1000).toFixed(2)} s`;
+
+  $("aiPanel").classList.toggle("warn", anyAlert);
+  $("aiPanel").classList.toggle("hold", !anyAlert && anyHold);
+
+  const basePct = ((S.base || baseFromEma(true, S.ema)) / 255 * 100).toFixed(1) + "%";
+  for(let i = 0; i < 3; i++){
+    const v = S.disp[i];
+    const r = S.rsn[i] ?? deriveReasonForPole(i);
+    const meta = RSN_META[r] || RSN_META[0];
+    const f = $("pf" + i), e = $("pl" + i);
+    f.style.width = (v / 255 * 100) + "%";
+    f.dataset.s = meta.s;
+    e.dataset.s = meta.s;
+    e.textContent = meta.label;
+    $("bn" + i).style.left = basePct;
+    $("pv" + i).textContent = `${Math.round(v * 100 / 255)}%  ${Math.round(v)}/255`;
+    const hit = now < S.flash[i], t = $("it" + i);
+    t.textContent = hit ? "Car detected" : "Clear";
+    t.classList.toggle("hit", hit);
+    $("ic" + i).textContent = S.hits[i] + (S.hits[i] === 1 ? " trigger" : " triggers");
   }
 }
 
 // ---------- main loop ----------
-let prev=performance.now();
+let prev = performance.now();
 function frame(now){
-  const dt=Math.min(now-prev,100); prev=now;
-  tN+=((S.night?1:0)-tN)*(1-Math.pow(.003,dt/1000));
-  demoFade(dt); demoTick(now); reconcile(); moveCars(dt);
-  // smooth the displayed brightness between telemetry updates
-  const a=1-Math.pow(0.001,dt/1000);
-  for(let i=0;i<3;i++) S.disp[i]+= (S.pwm[i]-S.disp[i])*(demo?1:a);
-  widgets(now); draw(now);
+  const dt = Math.min(now - prev, 100); prev = now;
+  tN += ((S.night ? 1 : 0) - tN) * (1 - Math.pow(.003, dt / 1000));
+  demoTick(now);
+  demoFade(dt);
+  if(!demo && !hasArduinoRsn) S.rsn = [0, 1, 2].map(deriveReasonForPole);
+  reconcile();
+  moveCars(dt);
+
+  // Accumulate estimated energy savings ONLY during nighttime operation
+  if(S.night && (demo || port)){
+    energyUsed += (S.pwm[0] + S.pwm[1] + S.pwm[2]) * dt;
+    energyFull += (3 * 255) * dt;
+  }
+
+  const a = 1 - Math.pow(0.001, dt / 1000);
+  for(let i = 0; i < 3; i++) S.disp[i] += (S.pwm[i] - S.disp[i]) * (demo ? 1 : a);
+  widgets(now);
+  draw(now);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
-if(!("serial" in navigator)) setStatus("This browser has no Web Serial. Use Chrome or Edge, or try Demo mode.","#f87171");
+if(!("serial" in navigator)) setStatus("No Web Serial in this browser — use Chrome, Edge, Firefox 151+, or Demo mode.", "err");
 </script>
 </body>
 </html>
