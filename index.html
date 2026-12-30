@@ -1,280 +1,810 @@
 <!doctype html>
 <html lang="en">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI-Assisted Smart Street Light</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
-<style>
-:root{color-scheme:dark;--bg:#070b14;--card:#0e1524;--soft:#131d31;--ink:#e9eef7;--mute:#8e9db5;--line:#1f2b44;--amber:#ffbf47;--red:#ff8077;--green:#48d29c;--blue:#6fb6ff}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(1100px 460px at 50% -160px,#18264a,transparent) no-repeat,var(--bg);color:var(--ink);font:15px/1.5 Barlow,"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
-main{max-width:1160px;margin:auto;padding:24px}
-header,.row,.head{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-header{padding-bottom:6px}
-h1{font-size:2rem;margin:0;flex:1}
-h2{font-size:1.25rem;margin:0 auto 10px 0}
-button{font:inherit;font-weight:600;font-size:.88rem;padding:7px 13px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-button:hover{border-color:var(--mute)}button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-button.on{border-color:var(--amber);color:var(--amber)}#bCon{background:var(--amber);color:#1b1200;border-color:var(--amber)}
-h1,h2,.big{font-family:"Barlow Condensed",Barlow,sans-serif;letter-spacing:.01em}h1{color:var(--ink)}
-#conn{font-weight:600;font-size:.85rem;padding:5px 12px;border-radius:99px;border:1px solid currentColor;color:var(--mute)}
-#conn[data-k=live]{color:var(--green)}#conn[data-k=sim]{color:var(--blue)}#conn[data-k=stale]{color:var(--amber)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:16px}
-#road{display:block;width:100%;border-radius:8px}
-#road text{font:600 15px Barlow,"Segoe UI",sans-serif;text-anchor:middle}
-#skyN,#stars,.w{opacity:0;transition:opacity .8s}.night #skyN,.night #stars{opacity:1}.night .w{opacity:.8}
-.b{fill:#b9c9d9}.road{fill:#4b5668}.curb{fill:#d3dce6}.ground{fill:#b4c1cf}.lane{stroke:#eef3f8}.post{stroke:#5b6b80}.bulb{fill:#8794a8}
-.night .b{fill:#0a1224}.night .road{fill:#151c2a}.night .curb{fill:#2b3752}.night .ground{fill:#0a101c}.night .lane{stroke:#5a667f}.night .post{stroke:#7b8aa3}.night .bulb{fill:#3b4558}
-.plabel{fill:#46566b}.night .plabel{fill:#8391a8}.plabel.lit{fill:#6b3f00}.night .plabel.lit{fill:#ffd37a}
-.pool,.halo{opacity:0;transition:opacity .5s}
-.cone{opacity:0;transition:opacity .5s}
-.sim [data-c]{cursor:pointer}.sim .ir:hover .sign{stroke:var(--amber)}[data-c]:focus{outline:none}.sim [data-c]:focus-visible{outline:2px solid #fff}
-.car{transition:transform .9s ease-in-out}.car .body,.car .top{fill:var(--c)}.car .top{filter:brightness(1.3)}.car.stop .body,.car.stop .top{fill:#ff4d42}.car.stop{filter:drop-shadow(0 0 7px #ff4d42)}
-.car .wheel{fill:#0f172a;stroke:#94a3b8;stroke-width:1.5}.car .lamp{fill:#fef08a}.car .ray{fill:#fef08a;opacity:0}.night .car .ray{opacity:.17}
-.ir .sign{fill:#fff;stroke:#c3cedb}.ir text{fill:#0e1a2b}.ir .mark{fill:#7d8da3}.ir .beam{stroke:#7d8da3}
-.night .ir .sign{fill:#0d1422;stroke:#27334a}.night .ir text{fill:#e9eef6}.night .ir .mark{fill:#3a4660}.night .ir .beam{stroke:#3a4660}
-.ir.hit .sign,.ir.hit .mark{fill:#3ddc97;stroke:#3ddc97}.ir.hit text{fill:#04180f}.ir.hit .beam{stroke:#3ddc97}
-#moon,.night #sun{display:none}.night #moon{display:inline}
-.levels{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
-.levels div{border:1px solid var(--line);border-top:4px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--mute);font-size:.84rem;background:var(--soft)}
-.levels b{display:block;font-size:1rem;color:var(--ink)}
-.levels div.on{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 13%,transparent)}
-.levels div.on:last-child{border-color:var(--red);background:color-mix(in srgb,var(--red) 13%,transparent)}
-.grid,.wide{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:0 16px}
-.wide{grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr))}
-.big{display:block;font-size:2.3rem;font-weight:700;line-height:1.15}.big small{font-weight:500}
-small{color:var(--mute);font-size:.86rem}
-.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.9rem}
-td,th{text-align:left;padding:8px 8px 8px 0;border-top:1px solid var(--line)}th{color:var(--mute);font-weight:500;border:0}
-td.on{color:var(--amber);font-weight:600}td.bad{color:var(--red);font-weight:700}
-#trend{display:block;width:100%;height:90px;background:var(--soft);border-radius:8px}
-#trend polyline{fill:none;stroke-width:2;vector-effect:non-scaling-stroke}
-#log{height:170px;overflow:auto;margin:0;padding:8px 10px;background:var(--soft);border-radius:8px;font:12px/1.65 Consolas,monospace;white-space:pre-wrap}
-@media(max-width:640px){main{padding:14px}.levels{grid-template-columns:1fr 1fr}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
-</head>
-<body>
-<main>
-<header>
-  <h1>AI-Assisted Smart Street Light</h1>
-  <span id="conn" data-k="off" role="status">Disconnected</span>
-  <button id="bSim">Simulation</button>
-  <button id="bCon">Connect Arduino</button>
-</header>
-
-<section class="card">
-  <svg id="road" viewBox="0 0 960 330" role="img" aria-label="Highway with three poles and three IR sensors">
-    <defs>
-      <linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffd36b" stop-opacity=".75"/><stop offset="1" stop-color="#ffb02e" stop-opacity=".12"/></linearGradient>
-      <linearGradient id="skyD" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8fc6ee"/><stop offset="1" stop-color="#e4f1fa"/></linearGradient>
-      <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#03060f"/><stop offset="1" stop-color="#18264a"/></linearGradient>
-      <radialGradient id="halo"><stop stop-color="#ffd678" stop-opacity=".8"/><stop offset="1" stop-color="#ffd678" stop-opacity="0"/></radialGradient>
-    </defs>
-    <rect width="960" height="220" fill="url(#skyD)"/><rect id="skyN" width="960" height="220" fill="url(#skyG)"/>
-    <g id="stars" fill="#fff"></g><g id="city"></g>
-    <g data-c="n" tabindex="0" role="button" aria-label="Switch day or night"><circle cx="912" cy="66" r="40" fill="transparent"/>
-      <g id="sun"><circle cx="912" cy="66" r="50" fill="url(#halo)"/><circle cx="912" cy="66" r="19" fill="#ffd24a"/></g>
-      <path id="moon" d="M915 44a23 23 0 1 0 17 37a19 19 0 0 1-17-37z" fill="#e9eff9"/></g>
-    <rect class="road" y="220" width="960" height="70"/><rect class="curb" y="220" width="960" height="3"/><rect class="ground" y="290" width="960" height="40"/>
-    <path class="lane" d="M10 258H960" stroke-width="2.5" stroke-dasharray="22 22"/>
-    <g id="poles"></g><g id="irs"></g><g id="cars"></g>
-  </svg>
-  <div class="levels" id="levels">
-    <div><b>Standby</b>No car, PWM 20, 40 or 60</div><div><b>Level 1</b>1 car, PWM 90</div><div><b>Level 2</b>2–3 cars, PWM 160</div><div><b>Level 3</b>4+ cars, PWM 255</div><div><b>Stopped car</b>PWM 255</div>
-  </div>
-</section>
-
-<div class="grid">
-  <section class="card"><h2>Cars between IR1 and IR3</h2><span class="big" id="total">0</span><small id="split">A: 0, B: 0</small><br><small id="all">Cars detected so far: 0</small></section>
-  <section class="card"><h2>Adaptive traffic learning</h2><span class="big" id="cls">LOW</span><small id="sb">(standby PWM 20)</small><br><small id="ai">Average 0.00 cars per 10 s</small></section>
-  <section class="card"><h2>Estimated energy saved at night</h2><span class="big" id="save">–</span><small>Compared with all lights at full</small></section>
-</div>
-
-<section class="card">
-  <div class="head"><h2>Last 60 seconds</h2><small><span style="color:var(--amber)">Average brightness (0–100%)</span> &nbsp; <span style="color:var(--blue)">Cars on road</span></small></div>
-  <svg id="trend" viewBox="0 0 590 100" preserveAspectRatio="none" role="img" aria-label="Brightness and car count trend"><polyline id="lb" stroke="var(--amber)"/><polyline id="lc" stroke="var(--blue)"/></svg>
-</section>
-
-<div class="wide">
-  <section class="card scroll"><h2>Street lights</h2><table><tr><th>Pole</th><th>Pin</th><th>Brightness</th><th>Reason</th></tr><tbody id="pt"></tbody></table></section>
-  <section class="card scroll"><h2>Sensors</h2><table><tr><th>Sensor</th><th>Pin</th><th>Job</th><th>Reading</th></tr>
-    <tr><td>LDR</td><td>D7</td><td>Day or night</td><td id="ldr">–</td></tr>
-    <tr><td>IR1</td><td>D2</td><td>Car enters</td><td id="n0">0 cars</td></tr>
-    <tr><td>IR2</td><td>D3</td><td>Moves to segment B</td><td id="n1">0 cars</td></tr>
-    <tr><td>IR3</td><td>D4</td><td>Car exits</td><td id="n2">0 cars</td></tr></table></section>
-</div>
-
-<section class="card">
-  <div class="head"><h2>Events</h2>
-    <span class="row" id="filters"><button data-f="all" class="on">All</button><button data-f="ir">IR</button><button data-f="alert">Alerts</button></span>
-    <button id="bPause">Pause auto-scroll</button><button id="bCopy">Copy</button><button id="bClear">Clear</button>
-  </div>
-  <pre id="log" tabindex="0"></pre>
-</section>
-</main>
-<script>
-const $=id=>document.getElementById(id);
-const POLE=[195,505,815], IR=[50,360,670];
-let stars="",city="";
-for(let i=0;i<34;i++)stars+=`<circle cx="${i*131%960}" cy="${8+i*53%110}" r="1" opacity="${.3+i*37%10/20}"/>`;
-for(let i=0,x=-10;x<960;i++){
-  const w=36+i*19%34,t=220-28-i*37%100;city+=`<rect class="b" x="${x}" y="${t}" width="${w}" height="${220-t}"/>`;
-  for(let r=0;r<Math.floor((220-t)/13);r++)for(let c=0;c<Math.floor(w/11);c++)if((i*7+r*5+c*3)%4===0)city+=`<rect class="w" x="${x+5+c*11}" y="${t+6+r*13}" width="4" height="5" fill="#ffc86e"/>`;
-  x+=w+4;
-}
-$("stars").innerHTML=stars;$("city").innerHTML=city;
-$("poles").innerHTML=POLE.map((x,i)=>`<g><polygon class="cone" fill="url(#lg)" id="c${i}" points="${x+13},89 ${x+23},89 ${x+80},290 ${x-44},290"/><ellipse class="pool" id="e${i}" cx="${x+18}" cy="272" rx="58" ry="9" fill="#ffc24a"/><circle class="halo" id="g${i}" cx="${x+18}" cy="85" r="40" fill="url(#halo)"/><path class="post" d="M${x} 222V82H${x+14}" fill="none" stroke-width="6"/><ellipse class="bulb" id="h${i}" cx="${x+18}" cy="85" rx="13" ry="8"/><text class="plabel" x="${x}" y="315" id="t${i}">Pole ${i+1}: 0%</text></g>`).join("");
-$("irs").innerHTML=IR.map((x,i)=>`<g class="ir" id="ir${i}" data-c="${i}" tabindex="0" role="button" aria-label="Car passes IR${i+1}"><path d="M${x} 175V300" stroke="transparent" stroke-width="56"/><path class="beam" d="M${x} 222V290" stroke-width="2.5" stroke-dasharray="4 5"/><rect class="mark" x="${x-5}" y="212" width="10" height="10"/><rect class="mark" x="${x-5}" y="290" width="10" height="7"/><rect class="sign" x="${x-25}" y="178" width="50" height="22" rx="3"/><text x="${x}" y="194">IR${i+1}</text></g>`).join("");
-
-let carsA=[],carsB=[],saved=0,samples=0,lastData=0,hits=[0,0,0];
-$("pt").innerHTML=[9,10,11].map((p,i)=>`<tr><td>${i+1}</td><td>D${p}</td><td id="p${i}">–</td><td id="w${i}">–</td></tr>`).join("");
-function count(i,n){hits[i]=n;$("n"+i).textContent=n+(n===1?" car":" cars")}
-let events=[],filter="all",paused=false,hist=[],latest=null,lastRec=0;
-function shown(){return events.filter(e=>filter==="all"||e.k===filter).map(e=>e.t+"  "+e.m).join("\n")}
-function render(){const l=$("log");l.textContent=shown();if(!paused)l.scrollTop=l.scrollHeight}
-function log(m){events.push({t:new Date().toTimeString().slice(0,8),m,k:/^IR\d/.test(m)?"ir":/WARNING|Alert time/.test(m)?"alert":"info"});events=events.slice(-200);render()}
-function pill(t,k){$("conn").textContent=t;$("conn").dataset.k=k}
-function reset(){saved=samples=0;hist=[];latest=null;lastRec=0;[0,1,2].forEach(i=>count(i,0));$("lb").setAttribute("points","");$("lc").setAttribute("points","")}
-function record(d){
-  latest=d;const t=Date.now();if(t-lastRec<1000)return;lastRec=t;
-  hist.push({time:new Date().toISOString(),source:sim?"simulation":"arduino",night:+!!d.night,a:d.a,b:d.b,total:d.total,pole1:Math.round(d.pwm[0]),pole2:Math.round(d.pwm[1]),pole3:Math.round(d.pwm[2]),ema:d.ema,standby:d.base,alertA:+!!d.alA,alertB:+!!d.alB});
-  hist=hist.slice(-600);
-  const v=hist.slice(-60),max=Math.max(8,...v.map(p=>p.a+p.b));
-  const pts=f=>v.map((p,i)=>`${i*10},${(96-f(p)*92).toFixed(1)}`).join(" ");
-  $("lb").setAttribute("points",pts(p=>(p.pole1+p.pole2+p.pole3)/765));
-  $("lc").setAttribute("points",pts(p=>(p.a+p.b)/max));
-}
-function flash(i){count(+i,hits[+i]+1);const e=$("ir"+i);e.classList.add("hit");setTimeout(()=>e.classList.remove("hit"),700)}
-
-function newCar(x){
-  const g=document.createElementNS("http://www.w3.org/2000/svg","g");
-  g.setAttribute("class","car");
-  const colors=["#4cc3f0","#7ee081","#ffd166","#b794f6","#5eead4","#e2e8f0","#7c9cff"];
-  g.style.setProperty("--c",colors[Math.floor(Math.random()*colors.length)]);g.style.transform=`translate(${x}px,240px)`;
-  g.innerHTML='<path class="ray" d="M38 8L82-5V23Z"/><rect class="body" width="38" height="17" rx="4"/><rect class="top" x="8" y="-8" width="20" height="9" rx="2"/><circle class="lamp" cx="37" cy="7" r="3"/><circle class="wheel" cx="9" cy="18" r="5"/><circle class="wheel" cx="29" cy="18" r="5"/>';
-  $("cars").append(g);g.getBoundingClientRect();return g;
-}
-function leave(g){g.classList.remove("stop");g.style.transform="translate(1000px,240px)";setTimeout(()=>g.remove(),950)}
-function drawCars(d){
-  const take=(list,stopped)=>stopped&&list.length>1?list.pop():list.shift();
-  while(carsA.length>d.a){const c=take(carsA,d.alA);carsB.length<d.b?carsB.push(c):leave(c)}
-  while(carsB.length>d.b)leave(take(carsB,d.alB));
-  while(carsA.length<d.a)carsA.push(newCar(-90));
-  while(carsB.length<d.b)carsB.push(newCar(IR[1]));
-  [[carsA,IR[1],d.alA],[carsB,IR[2],d.alB]].forEach(([list,end,al])=>list.forEach((c,i)=>{
-    c.style.transform=`translate(${end-55-i*48}px,240px)`;
-    c.classList.toggle("stop",!!al&&i===0);
-  }));
-}
-
-function update(d){
-  const total=d.a+d.b, stop=d.alA||d.alB;
-  lastData=Date.now();
-  $("road").classList.toggle("night",!!d.night);
-  d.pwm.forEach((v,i)=>{
-    const k=d.night?v/255:0;
-    $("c"+i).style.opacity=k?.25+.75*k:0;$("e"+i).style.opacity=k?.15+.5*k:0;$("g"+i).style.opacity=k?.3+.7*k:0;
-    $("h"+i).style.fill=k?`hsl(48 100% ${60+k*28}%)`:"";
-    $("t"+i).textContent=`Pole ${i+1}: ${Math.round(v/2.55)}%`;$("t"+i).classList.toggle("lit",v>0);
-  });
-  drawCars(d);
-  record(d);
-  d.pwm.forEach((v,i)=>{
-    $("p"+i).textContent=`${Math.round(v/2.55)}% (PWM ${Math.round(v)})`;
-    $("w"+i).textContent=!d.night?"Daytime":(i!==2&&d.alA)||(i!==0&&d.alB)?"Stopped car":total>=4?"Heavy traffic":(i!==2&&d.a)||(i!==0&&d.b)?"Car nearby":i===2&&d.ex?"Car leaving":"Standby";
-  });
-  d.pwm.forEach((v,i)=>{
-    const w=$("w"+i).textContent;$("w"+i).className=w==="Stopped car"?"bad":w==="Standby"||w==="Daytime"?"":"on";
-  });
-  $("ldr").textContent=d.night?"Night":"Day";
-  $("sb").textContent=d.night?`(standby PWM ${d.base})`:"(lights off in daytime)";
-  $("all").textContent=`Cars detected so far: ${d.total}`;
-  const lvl=!d.night?-1:stop?4:total>=4?3:total>=2?2:(total||d.ex)?1:0;
-  [...$("levels").children].forEach((e,i)=>e.classList.toggle("on",i===lvl));
-  $("total").textContent=total;$("split").textContent=`A: ${d.a}, B: ${d.b}`;
-  $("cls").textContent=d.cls;
-  $("ai").textContent=`Average ${d.ema.toFixed(2)} cars per 10 s`+(!d.night?", paused in daytime":d.next?`, next update in ${d.next} s`:"");
-  if(d.night){saved+=1-(d.pwm[0]+d.pwm[1]+d.pwm[2])/765;samples++;$("save").textContent=Math.round(saved/samples*100)+"%"}
-}
-
-/* Arduino over Web Serial */
-let port,reader;
-function line(s){
-  if(s[0]==="{"){try{update(JSON.parse(s))}catch(e){}return}
-  const m=/^IR([123]) /.exec(s);if(m)flash(m[1]-1);
-  if(s)log(s);
-}
-async function connect(){
-  if(port){await reader?.cancel();return}
-  if(!navigator.serial){pill("Open this file in Chrome or Edge to connect","off");return}
-  stopSim();
-  try{
-    port=await navigator.serial.requestPort();await port.open({baudRate:115200});
-    reset();lastData=Date.now();$("bCon").textContent="Disconnect";pill("Connected","live");
-    reader=port.readable.getReader();const dec=new TextDecoder();let buf="";
-    for(;;){
-      const{value,done}=await reader.read();if(done)break;
-      buf+=dec.decode(value,{stream:true});
-      const parts=buf.split("\n");buf=parts.pop();parts.forEach(p=>line(p.trim()));
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AI-Assisted Smart Street Light</title>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070b14;
+      --card: #0e1524;
+      --soft: #131d31;
+      --ink: #e9eef7;
+      --mute: #8e9db5;
+      --line: #1f2b44;
+      --amber: #ffbf47;
+      --red: #ff8077;
+      --green: #48d29c;
+      --blue: #6fb6ff
     }
-    reader.releaseLock();await port.close();pill("Disconnected","off");
-  }catch(e){
-    pill("Connection failed. Close the Arduino Serial Monitor and try again.","off");
-    try{reader?.releaseLock();await port?.close()}catch(_){}
-  }
-  port=reader=null;$("bCon").textContent="Connect Arduino";
-}
-$("bCon").onclick=connect;
-setInterval(()=>{if(!port)return;Date.now()-lastData>2000?pill("Stale data: check SEND_DASHBOARD_DATA","stale"):pill("Connected","live")},1000);
 
-/* Simulation: same rules as the sketch */
-let sim,S;
-const stopped=(q,t)=>q.length>0&&t-q[0].t>=12000;
-const out=(q,t)=>stopped(q,t)&&q.length>1?q.pop():q.shift();
-const base=e=>e>=3?60:e>=1.5?40:20;
-function push(q,t,two){if(q.length>=8)q.shift();q.push({t,two})}
-function tick(){
-  const t=Date.now();
-  if(S.night&&t-S.tl>=10000){S.tl=t;S.ema=.5*S.ema+.5*S.win;log(`LEARN -> cars=${S.win} average=${S.ema.toFixed(2)}`);S.win=0}
-  [S.A,S.B].forEach((q,i)=>{if(q.length&&t-q[0].t>=(q[0].two?72000:22000)){q.shift();log("Alert time over, car removed from segment "+"AB"[i])}});
-  const alA=stopped(S.A,t),alB=stopped(S.B,t),a=S.A.length,b=S.B.length,n=a+b,ex=t-S.exit<1000;
-  if(alA&&!S.alA)log("WARNING: stopped car in segment A");if(alB&&!S.alB)log("WARNING: stopped car in segment B");S.alA=alA;S.alB=alB;
-  const pwm=[0,1,2].map(i=>{
-    if(!S.night)return 0;
-    if((i!==2&&alA)||(i!==0&&alB)||n>=4)return 255;
-    return (i!==2&&a)||(i!==0&&b)||(i===2&&ex)?(n>=2?160:90):base(S.ema);
-  });
-  update({total:S.total,next:Math.ceil((10000-(t-S.tl))/1000),night:S.night,a,b,alA,alB,ex,pwm,ema:S.ema,win:S.win,base:S.night?base(S.ema):0,cls:S.ema>=3?"HEAVY":S.ema>=1.5?"MODERATE":"LOW"});
-}
-function stopSim(){if(!sim)return;clearInterval(sim);sim=null;$("road").classList.remove("sim");$("bSim").classList.remove("on");$("bSim").textContent="Simulation";
-  reset();update({night:0,a:0,b:0,total:0,pwm:[0,0,0],ema:0,base:0,cls:"LOW"});$("ldr").textContent="–";pill("Disconnected","off")}
-$("bSim").onclick=()=>{
-  if(sim)return stopSim();
-  if(port)return;
-  S={night:true,A:[],B:[],ema:0,win:0,tl:Date.now(),exit:-1e9,total:0};reset();
-  $("road").classList.add("sim");$("bSim").classList.add("on");$("bSim").textContent="Exit simulation";pill("Demo mode on","sim");
-  sim=setInterval(tick,200);tick();
-};
-$("road").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.target.dispatchEvent(new MouseEvent("click",{bubbles:true}))}};
-$("road").onclick=e=>{
-  const c=e.target.closest("[data-c]")?.dataset.c,t=Date.now();if(!sim||c===undefined)return;
-  if(c==="n"){S.night=!S.night;S.A=[];S.B=[];S.win=0;S.exit=-1e9;S.tl=t}
-  else if(S.night){
-    flash(+c);log("IR"+(+c+1)+" car detected");
-    if(c==="0"){push(S.A,t,false);S.win++;S.total++}
-    if(c==="1"){const seen=S.A.length>0;if(seen)out(S.A,t);else{S.win++;S.total++}push(S.B,t,seen)}
-    if(c==="2"&&S.A.length+S.B.length){S.exit=t;out(S.B.length?S.B:S.A,t)}
-  }
-  tick();
-};
+    * {
+      box-sizing: border-box
+    }
 
-/* Toolbar */
-$("filters").onclick=e=>{const f=e.target.dataset.f;if(!f)return;filter=f;[...$("filters").children].forEach(b=>b.classList.toggle("on",b.dataset.f===f));render()};
-$("bPause").onclick=()=>{paused=!paused;$("bPause").textContent=paused?"Resume auto-scroll":"Pause auto-scroll";$("bPause").classList.toggle("on",paused);render()};
-$("bClear").onclick=()=>{events=[];render()};
-$("bCopy").onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(shown())}catch(e){ok=false}$("bCopy").textContent=ok?"Copied":"Copy failed";setTimeout(()=>$("bCopy").textContent="Copy",1200)};
-</script>
+    body {
+      margin: 0;
+      background: radial-gradient(1100px 460px at 50% -160px, #18264a, transparent) no-repeat, var(--bg);
+      color: var(--ink);
+      font: 15px/1.5 Barlow, "Segoe UI", system-ui, sans-serif;
+      font-variant-numeric: tabular-nums
+    }
+
+    main {
+      max-width: 1160px;
+      margin: auto;
+      padding: 24px
+    }
+
+    header,
+    .row,
+    .head {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center
+    }
+
+    header {
+      padding-bottom: 6px
+    }
+
+    h1 {
+      font-size: 2rem;
+      margin: 0;
+      flex: 1
+    }
+
+    h2 {
+      font-size: 1.25rem;
+      margin: 0 auto 10px 0
+    }
+
+    button {
+      font: inherit;
+      font-weight: 600;
+      font-size: .88rem;
+      padding: 7px 13px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      cursor: pointer
+    }
+
+    button:hover {
+      border-color: var(--mute)
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px
+    }
+
+    button.on {
+      border-color: var(--amber);
+      color: var(--amber)
+    }
+
+    #bCon {
+      background: var(--amber);
+      color: #1b1200;
+      border-color: var(--amber)
+    }
+
+    h1,
+    h2,
+    .big {
+      font-family: "Barlow Condensed", Barlow, sans-serif;
+      letter-spacing: .01em
+    }
+
+    h1 {
+      color: var(--ink)
+    }
+
+    #conn {
+      font-weight: 600;
+      font-size: .85rem;
+      padding: 5px 12px;
+      border-radius: 99px;
+      border: 1px solid currentColor;
+      color: var(--mute)
+    }
+
+    #conn[data-k=live] {
+      color: var(--green)
+    }
+
+    #conn[data-k=sim] {
+      color: var(--blue)
+    }
+
+    #conn[data-k=stale] {
+      color: var(--amber)
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-top: 16px
+    }
+
+    #road {
+      display: block;
+      width: 100%;
+      border-radius: 8px
+    }
+
+    #road text {
+      font: 600 15px Barlow, "Segoe UI", sans-serif;
+      text-anchor: middle
+    }
+
+    #skyN,
+    #stars,
+    .w {
+      opacity: 0;
+      transition: opacity .8s
+    }
+
+    .night #skyN,
+    .night #stars {
+      opacity: 1
+    }
+
+    .night .w {
+      opacity: .8
+    }
+
+    .b {
+      fill: #b9c9d9
+    }
+
+    .road {
+      fill: #4b5668
+    }
+
+    .curb {
+      fill: #d3dce6
+    }
+
+    .ground {
+      fill: #b4c1cf
+    }
+
+    .lane {
+      stroke: #eef3f8
+    }
+
+    .post {
+      stroke: #5b6b80
+    }
+
+    .bulb {
+      fill: #8794a8
+    }
+
+    .night .b {
+      fill: #0a1224
+    }
+
+    .night .road {
+      fill: #151c2a
+    }
+
+    .night .curb {
+      fill: #2b3752
+    }
+
+    .night .ground {
+      fill: #0a101c
+    }
+
+    .night .lane {
+      stroke: #5a667f
+    }
+
+    .night .post {
+      stroke: #7b8aa3
+    }
+
+    .night .bulb {
+      fill: #3b4558
+    }
+
+    .plabel {
+      fill: #46566b
+    }
+
+    .night .plabel {
+      fill: #8391a8
+    }
+
+    .plabel.lit {
+      fill: #6b3f00
+    }
+
+    .night .plabel.lit {
+      fill: #ffd37a
+    }
+
+    .pool,
+    .halo {
+      opacity: 0;
+      transition: opacity .5s
+    }
+
+    .cone {
+      opacity: 0;
+      transition: opacity .5s
+    }
+
+    .sim [data-c] {
+      cursor: pointer
+    }
+
+    .sim .ir:hover .sign {
+      stroke: var(--amber)
+    }
+
+    [data-c]:focus {
+      outline: none
+    }
+
+    .sim [data-c]:focus-visible {
+      outline: 2px solid #fff
+    }
+
+    .car {
+      transition: transform .9s ease-in-out
+    }
+
+    .car .body,
+    .car .top {
+      fill: var(--c)
+    }
+
+    .car .top {
+      filter: brightness(1.3)
+    }
+
+    .car.stop .body,
+    .car.stop .top {
+      fill: #ff4d42
+    }
+
+    .car.stop {
+      filter: drop-shadow(0 0 7px #ff4d42)
+    }
+
+    .car .wheel {
+      fill: #0f172a;
+      stroke: #94a3b8;
+      stroke-width: 1.5
+    }
+
+    .car .lamp {
+      fill: #fef08a
+    }
+
+    .car .ray {
+      fill: #fef08a;
+      opacity: 0
+    }
+
+    .night .car .ray {
+      opacity: .17
+    }
+
+    .ir .sign {
+      fill: #fff;
+      stroke: #c3cedb
+    }
+
+    .ir text {
+      fill: #0e1a2b
+    }
+
+    .ir .mark {
+      fill: #7d8da3
+    }
+
+    .ir .beam {
+      stroke: #7d8da3
+    }
+
+    .night .ir .sign {
+      fill: #0d1422;
+      stroke: #27334a
+    }
+
+    .night .ir text {
+      fill: #e9eef6
+    }
+
+    .night .ir .mark {
+      fill: #3a4660
+    }
+
+    .night .ir .beam {
+      stroke: #3a4660
+    }
+
+    .ir.hit .sign,
+    .ir.hit .mark {
+      fill: #3ddc97;
+      stroke: #3ddc97
+    }
+
+    .ir.hit text {
+      fill: #04180f
+    }
+
+    .ir.hit .beam {
+      stroke: #3ddc97
+    }
+
+    #moon,
+    .night #sun {
+      display: none
+    }
+
+    .night #moon {
+      display: inline
+    }
+
+    .levels {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-top: 12px
+    }
+
+    .levels div {
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px;
+      color: var(--mute);
+      font-size: .84rem;
+      background: var(--soft)
+    }
+
+    .levels b {
+      display: block;
+      font-size: 1rem;
+      color: var(--ink)
+    }
+
+    .levels div.on {
+      border-color: var(--amber);
+      background: color-mix(in srgb, var(--amber) 13%, transparent)
+    }
+
+    .levels div.on:last-child {
+      border-color: var(--red);
+      background: color-mix(in srgb, var(--red) 13%, transparent)
+    }
+
+    .grid,
+    .wide {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: 0 16px
+    }
+
+    .wide {
+      grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr))
+    }
+
+    .big {
+      display: block;
+      font-size: 2.3rem;
+      font-weight: 700;
+      line-height: 1.15
+    }
+
+    .big small {
+      font-weight: 500
+    }
+
+    small {
+      color: var(--mute);
+      font-size: .86rem
+    }
+
+    .scroll {
+      overflow-x: auto
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .9rem
+    }
+
+    td,
+    th {
+      text-align: left;
+      padding: 8px 8px 8px 0;
+      border-top: 1px solid var(--line)
+    }
+
+    th {
+      color: var(--mute);
+      font-weight: 500;
+      border: 0
+    }
+
+    td.on {
+      color: var(--amber);
+      font-weight: 600
+    }
+
+    td.bad {
+      color: var(--red);
+      font-weight: 700
+    }
+
+    #trend {
+      display: block;
+      width: 100%;
+      height: 90px;
+      background: var(--soft);
+      border-radius: 8px
+    }
+
+    #trend polyline {
+      fill: none;
+      stroke-width: 2;
+      vector-effect: non-scaling-stroke
+    }
+
+    #log {
+      height: 170px;
+      overflow: auto;
+      margin: 0;
+      padding: 8px 10px;
+      background: var(--soft);
+      border-radius: 8px;
+      font: 12px/1.65 Consolas, monospace;
+      white-space: pre-wrap
+    }
+
+    @media(max-width:640px) {
+      main {
+        padding: 14px
+      }
+
+      .levels {
+        grid-template-columns: 1fr 1fr
+      }
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+      * {
+        transition: none !important
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <header>
+      <h1>AI-Assisted Smart Street Light</h1>
+      <span id="conn" data-k="off" role="status">Disconnected</span>
+      <button id="bSim">Simulation</button>
+      <button id="bCon">Connect Arduino</button>
+    </header>
+
+    <section class="card">
+      <svg id="road" viewBox="0 0 960 330" role="img" aria-label="Highway with three poles and three IR sensors">
+        <defs>
+          <linearGradient id="lg" x1="0" y1="0" x2="0" y2="1">
+            <stop stop-color="#ffd36b" stop-opacity=".75" />
+            <stop offset="1" stop-color="#ffb02e" stop-opacity=".12" />
+          </linearGradient>
+          <linearGradient id="skyD" x1="0" y1="0" x2="0" y2="1">
+            <stop stop-color="#8fc6ee" />
+            <stop offset="1" stop-color="#e4f1fa" />
+          </linearGradient>
+          <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
+            <stop stop-color="#03060f" />
+            <stop offset="1" stop-color="#18264a" />
+          </linearGradient>
+          <radialGradient id="halo">
+            <stop stop-color="#ffd678" stop-opacity=".8" />
+            <stop offset="1" stop-color="#ffd678" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <rect width="960" height="220" fill="url(#skyD)" />
+        <rect id="skyN" width="960" height="220" fill="url(#skyG)" />
+        <g id="stars" fill="#fff"></g>
+        <g id="city"></g>
+        <g data-c="n" tabindex="0" role="button" aria-label="Switch day or night">
+          <circle cx="912" cy="66" r="40" fill="transparent" />
+          <g id="sun">
+            <circle cx="912" cy="66" r="50" fill="url(#halo)" />
+            <circle cx="912" cy="66" r="19" fill="#ffd24a" />
+          </g>
+          <path id="moon" d="M915 44a23 23 0 1 0 17 37a19 19 0 0 1-17-37z" fill="#e9eff9" />
+        </g>
+        <rect class="road" y="220" width="960" height="70" />
+        <rect class="curb" y="220" width="960" height="3" />
+        <rect class="ground" y="290" width="960" height="40" />
+        <path class="lane" d="M10 258H960" stroke-width="2.5" stroke-dasharray="22 22" />
+        <g id="poles"></g>
+        <g id="irs"></g>
+        <g id="cars"></g>
+      </svg>
+      <div class="levels" id="levels">
+        <div><b>Standby</b>No car, PWM 20, 40 or 60</div>
+        <div><b>Level 1</b>1 car, PWM 90</div>
+        <div><b>Level 2</b>2–3 cars, PWM 160</div>
+        <div><b>Level 3</b>4+ cars, PWM 255</div>
+        <div><b>Stopped car</b>PWM 255</div>
+      </div>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Cars between IR1 and IR3</h2><span class="big" id="total">0</span><small id="split">A: 0, B:
+          0</small><br><small id="all">Cars detected so far: 0</small>
+      </section>
+      <section class="card">
+        <h2>Adaptive traffic learning</h2><span class="big" id="cls">LOW</span><small id="sb">(standby PWM
+          20)</small><br><small id="ai">Average 0.00 cars per 10 s</small>
+      </section>
+      <section class="card">
+        <h2>Estimated energy saved at night</h2><span class="big" id="save">–</span><small>Compared with all lights at
+          full</small>
+      </section>
+    </div>
+
+    <section class="card">
+      <div class="head">
+        <h2>Last 60 seconds</h2><small><span style="color:var(--amber)">Average brightness (0–100%)</span> &nbsp; <span
+            style="color:var(--blue)">Cars on road</span></small>
+      </div>
+      <svg id="trend" viewBox="0 0 590 100" preserveAspectRatio="none" role="img"
+        aria-label="Brightness and car count trend">
+        <polyline id="lb" stroke="var(--amber)" />
+        <polyline id="lc" stroke="var(--blue)" />
+      </svg>
+    </section>
+
+    <div class="wide">
+      <section class="card scroll">
+        <h2>Street lights</h2>
+        <table>
+          <tr>
+            <th>Pole</th>
+            <th>Pin</th>
+            <th>Brightness</th>
+            <th>Reason</th>
+          </tr>
+          <tbody id="pt"></tbody>
+        </table>
+      </section>
+      <section class="card scroll">
+        <h2>Sensors</h2>
+        <table>
+          <tr>
+            <th>Sensor</th>
+            <th>Pin</th>
+            <th>Job</th>
+            <th>Reading</th>
+          </tr>
+          <tr>
+            <td>LDR</td>
+            <td>D7</td>
+            <td>Day or night</td>
+            <td id="ldr">–</td>
+          </tr>
+          <tr>
+            <td>IR1</td>
+            <td>D2</td>
+            <td>Car enters</td>
+            <td id="n0">0 cars</td>
+          </tr>
+          <tr>
+            <td>IR2</td>
+            <td>D3</td>
+            <td>Moves to segment B</td>
+            <td id="n1">0 cars</td>
+          </tr>
+          <tr>
+            <td>IR3</td>
+            <td>D4</td>
+            <td>Car exits</td>
+            <td id="n2">0 cars</td>
+          </tr>
+        </table>
+      </section>
+    </div>
+
+    <section class="card">
+      <div class="head">
+        <h2>Events</h2>
+        <span class="row" id="filters"><button data-f="all" class="on">All</button><button
+            data-f="ir">IR</button><button data-f="alert">Alerts</button></span>
+        <button id="bPause">Pause auto-scroll</button><button id="bCopy">Copy</button><button id="bClear">Clear</button>
+      </div>
+      <pre id="log" tabindex="0"></pre>
+    </section>
+  </main>
+  <script>
+    const $ = id => document.getElementById(id);
+    const POLE = [195, 505, 815], IR = [50, 360, 670];
+    let stars = "", city = "";
+    for (let i = 0; i < 34; i++)stars += `<circle cx="${i * 131 % 960}" cy="${8 + i * 53 % 110}" r="1" opacity="${.3 + i * 37 % 10 / 20}"/>`;
+    for (let i = 0, x = -10; x < 960; i++) {
+      const w = 36 + i * 19 % 34, t = 220 - 28 - i * 37 % 100; city += `<rect class="b" x="${x}" y="${t}" width="${w}" height="${220 - t}"/>`;
+      for (let r = 0; r < Math.floor((220 - t) / 13); r++)for (let c = 0; c < Math.floor(w / 11); c++)if ((i * 7 + r * 5 + c * 3) % 4 === 0) city += `<rect class="w" x="${x + 5 + c * 11}" y="${t + 6 + r * 13}" width="4" height="5" fill="#ffc86e"/>`;
+      x += w + 4;
+    }
+    $("stars").innerHTML = stars; $("city").innerHTML = city;
+    $("poles").innerHTML = POLE.map((x, i) => `<g><polygon class="cone" fill="url(#lg)" id="c${i}" points="${x + 13},89 ${x + 23},89 ${x + 80},290 ${x - 44},290"/><ellipse class="pool" id="e${i}" cx="${x + 18}" cy="272" rx="58" ry="9" fill="#ffc24a"/><circle class="halo" id="g${i}" cx="${x + 18}" cy="85" r="40" fill="url(#halo)"/><path class="post" d="M${x} 222V82H${x + 14}" fill="none" stroke-width="6"/><ellipse class="bulb" id="h${i}" cx="${x + 18}" cy="85" rx="13" ry="8"/><text class="plabel" x="${x}" y="315" id="t${i}">Pole ${i + 1}: 0%</text></g>`).join("");
+    $("irs").innerHTML = IR.map((x, i) => `<g class="ir" id="ir${i}" data-c="${i}" tabindex="0" role="button" aria-label="Car passes IR${i + 1}"><path d="M${x} 175V300" stroke="transparent" stroke-width="56"/><path class="beam" d="M${x} 222V290" stroke-width="2.5" stroke-dasharray="4 5"/><rect class="mark" x="${x - 5}" y="212" width="10" height="10"/><rect class="mark" x="${x - 5}" y="290" width="10" height="7"/><rect class="sign" x="${x - 25}" y="178" width="50" height="22" rx="3"/><text x="${x}" y="194">IR${i + 1}</text></g>`).join("");
+
+    let carsA = [], carsB = [], saved = 0, samples = 0, lastData = 0, hits = [0, 0, 0];
+    $("pt").innerHTML = [9, 10, 11].map((p, i) => `<tr><td>${i + 1}</td><td>D${p}</td><td id="p${i}">–</td><td id="w${i}">–</td></tr>`).join("");
+    function count(i, n) {hits[i] = n; $("n" + i).textContent = n + (n === 1 ? " car" : " cars")}
+    let events = [], filter = "all", paused = false, hist = [], latest = null, lastRec = 0;
+    function shown() {return events.filter(e => filter === "all" || e.k === filter).map(e => e.t + "  " + e.m).join("\n")}
+    function render() {const l = $("log"); l.textContent = shown(); if (!paused) l.scrollTop = l.scrollHeight}
+    function log(m) {events.push({t: new Date().toTimeString().slice(0, 8), m, k: /^IR\d/.test(m) ? "ir" : /WARNING|Alert time/.test(m) ? "alert" : "info"}); events = events.slice(-200); render()}
+    function pill(t, k) {$("conn").textContent = t; $("conn").dataset.k = k}
+    function reset() {saved = samples = 0; hist = []; latest = null; lastRec = 0;[0, 1, 2].forEach(i => count(i, 0)); $("lb").setAttribute("points", ""); $("lc").setAttribute("points", "")}
+    function record(d) {
+      latest = d; const t = Date.now(); if (t - lastRec < 1000) return; lastRec = t;
+      hist.push({time: new Date().toISOString(), source: sim ? "simulation" : "arduino", night: +!!d.night, a: d.a, b: d.b, total: d.total, pole1: Math.round(d.pwm[0]), pole2: Math.round(d.pwm[1]), pole3: Math.round(d.pwm[2]), ema: d.ema, standby: d.base, alertA: +!!d.alA, alertB: +!!d.alB});
+      hist = hist.slice(-600);
+      const v = hist.slice(-60), max = Math.max(8, ...v.map(p => p.a + p.b));
+      const pts = f => v.map((p, i) => `${i * 10},${(96 - f(p) * 92).toFixed(1)}`).join(" ");
+      $("lb").setAttribute("points", pts(p => (p.pole1 + p.pole2 + p.pole3) / 765));
+      $("lc").setAttribute("points", pts(p => (p.a + p.b) / max));
+    }
+    function flash(i) {count(+i, hits[+i] + 1); const e = $("ir" + i); e.classList.add("hit"); setTimeout(() => e.classList.remove("hit"), 700)}
+
+    function newCar(x) {
+      const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      g.setAttribute("class", "car");
+      const colors = ["#4cc3f0", "#7ee081", "#ffd166", "#b794f6", "#5eead4", "#e2e8f0", "#7c9cff"];
+      g.style.setProperty("--c", colors[Math.floor(Math.random() * colors.length)]); g.style.transform = `translate(${x}px,240px)`;
+      g.innerHTML = '<path class="ray" d="M38 8L82-5V23Z"/><rect class="body" width="38" height="17" rx="4"/><rect class="top" x="8" y="-8" width="20" height="9" rx="2"/><circle class="lamp" cx="37" cy="7" r="3"/><circle class="wheel" cx="9" cy="18" r="5"/><circle class="wheel" cx="29" cy="18" r="5"/>';
+      $("cars").append(g); g.getBoundingClientRect(); return g;
+    }
+    function leave(g) {g.classList.remove("stop"); g.style.transform = "translate(1000px,240px)"; setTimeout(() => g.remove(), 950)}
+    function drawCars(d) {
+      const take = (list, stopped) => stopped && list.length > 1 ? list.pop() : list.shift();
+      while (carsA.length > d.a) {const c = take(carsA, d.alA); carsB.length < d.b ? carsB.push(c) : leave(c)}
+      while (carsB.length > d.b) leave(take(carsB, d.alB));
+      while (carsA.length < d.a) carsA.push(newCar(-90));
+      while (carsB.length < d.b) carsB.push(newCar(IR[1]));
+      [[carsA, IR[1], d.alA], [carsB, IR[2], d.alB]].forEach(([list, end, al]) => list.forEach((c, i) => {
+        c.style.transform = `translate(${end - 55 - i * 48}px,240px)`;
+        c.classList.toggle("stop", !!al && i === 0);
+      }));
+    }
+
+    function update(d) {
+      const total = d.a + d.b, stop = d.alA || d.alB;
+      lastData = Date.now();
+      $("road").classList.toggle("night", !!d.night);
+      d.pwm.forEach((v, i) => {
+        const k = d.night ? v / 255 : 0;
+        $("c" + i).style.opacity = k ? .25 + .75 * k : 0; $("e" + i).style.opacity = k ? .15 + .5 * k : 0; $("g" + i).style.opacity = k ? .3 + .7 * k : 0;
+        $("h" + i).style.fill = k ? `hsl(48 100% ${60 + k * 28}%)` : "";
+        $("t" + i).textContent = `Pole ${i + 1}: ${Math.round(v / 2.55)}%`; $("t" + i).classList.toggle("lit", v > 0);
+      });
+      drawCars(d);
+      record(d);
+      d.pwm.forEach((v, i) => {
+        $("p" + i).textContent = `${Math.round(v / 2.55)}% (PWM ${Math.round(v)})`;
+        $("w" + i).textContent = !d.night ? "Daytime" : (i !== 2 && d.alA) || (i !== 0 && d.alB) ? "Stopped car" : total >= 4 ? "Heavy traffic" : (i !== 2 && d.a) || (i !== 0 && d.b) ? "Car nearby" : i === 2 && d.ex ? "Car leaving" : "Standby";
+      });
+      d.pwm.forEach((v, i) => {
+        const w = $("w" + i).textContent; $("w" + i).className = w === "Stopped car" ? "bad" : w === "Standby" || w === "Daytime" ? "" : "on";
+      });
+      $("ldr").textContent = d.night ? "Night" : "Day";
+      $("sb").textContent = d.night ? `(standby PWM ${d.base})` : "(lights off in daytime)";
+      $("all").textContent = `Cars detected so far: ${d.total}`;
+      const lvl = !d.night ? -1 : stop ? 4 : total >= 4 ? 3 : total >= 2 ? 2 : (total || d.ex) ? 1 : 0;
+      [...$("levels").children].forEach((e, i) => e.classList.toggle("on", i === lvl));
+      $("total").textContent = total; $("split").textContent = `A: ${d.a}, B: ${d.b}`;
+      $("cls").textContent = d.cls;
+      $("ai").textContent = `Average ${d.ema.toFixed(2)} cars per 10 s` + (!d.night ? ", paused in daytime" : d.next ? `, next update in ${d.next} s` : "");
+      if (d.night) {saved += 1 - (d.pwm[0] + d.pwm[1] + d.pwm[2]) / 765; samples++; $("save").textContent = Math.round(saved / samples * 100) + "%"}
+    }
+
+    /* Arduino over Web Serial */
+    let port, reader;
+    function line(s) {
+      if (s[0] === "{") {try {update(JSON.parse(s))} catch (e) { } return }
+      const m = /^IR([123]) /.exec(s); if (m) flash(m[1] - 1);
+      if (s) log(s);
+    }
+    async function connect() {
+      if (port) {await reader?.cancel(); return }
+      if (!navigator.serial) {pill("Open this file in Chrome or Edge to connect", "off"); return }
+      stopSim();
+      try {
+        port = await navigator.serial.requestPort(); await port.open({baudRate: 115200});
+        reset(); lastData = Date.now(); $("bCon").textContent = "Disconnect"; pill("Connected", "live");
+        reader = port.readable.getReader(); const dec = new TextDecoder(); let buf = "";
+        for (; ;) {
+          const {value, done} = await reader.read(); if (done) break;
+          buf += dec.decode(value, {stream: true});
+          const parts = buf.split("\n"); buf = parts.pop(); parts.forEach(p => line(p.trim()));
+        }
+        reader.releaseLock(); await port.close(); pill("Disconnected", "off");
+      } catch (e) {
+        pill("Connection failed. Close the Arduino Serial Monitor and try again.", "off");
+        try {reader?.releaseLock(); await port?.close()} catch (_) { }
+      }
+      port = reader = null; $("bCon").textContent = "Connect Arduino";
+    }
+    $("bCon").onclick = connect;
+    setInterval(() => {if (!port) return; Date.now() - lastData > 2000 ? pill("Stale data: check SEND_DASHBOARD_DATA", "stale") : pill("Connected", "live")}, 1000);
+
+    /* Simulation: same rules as the sketch */
+    let sim, S;
+    const stopped = (q, t) => q.length > 0 && t - q[0].t >= 12000;
+    const out = (q, t) => stopped(q, t) && q.length > 1 ? q.pop() : q.shift();
+    const base = e => e >= 3 ? 60 : e >= 1.5 ? 40 : 20;
+    function push(q, t, two) {if (q.length >= 8) q.shift(); q.push({t, two})}
+    function tick() {
+      const t = Date.now();
+      if (S.night && t - S.tl >= 10000) {S.tl = t; S.ema = .5 * S.ema + .5 * S.win; log(`LEARN -> cars=${S.win} average=${S.ema.toFixed(2)}`); S.win = 0}
+      [S.A, S.B].forEach((q, i) => {if (q.length && t - q[0].t >= (q[0].two ? 72000 : 22000)) {q.shift(); log("Alert time over, car removed from segment " + "AB"[i])} });
+      const alA = stopped(S.A, t), alB = stopped(S.B, t), a = S.A.length, b = S.B.length, n = a + b, ex = t - S.exit < 1000;
+      if (alA && !S.alA) log("WARNING: stopped car in segment A"); if (alB && !S.alB) log("WARNING: stopped car in segment B"); S.alA = alA; S.alB = alB;
+      const pwm = [0, 1, 2].map(i => {
+        if (!S.night) return 0;
+        if ((i !== 2 && alA) || (i !== 0 && alB) || n >= 4) return 255;
+        return (i !== 2 && a) || (i !== 0 && b) || (i === 2 && ex) ? (n >= 2 ? 160 : 90) : base(S.ema);
+      });
+      update({total: S.total, next: Math.ceil((10000 - (t - S.tl)) / 1000), night: S.night, a, b, alA, alB, ex, pwm, ema: S.ema, win: S.win, base: S.night ? base(S.ema) : 0, cls: S.ema >= 3 ? "HEAVY" : S.ema >= 1.5 ? "MODERATE" : "LOW"});
+    }
+    function stopSim() {
+      if (!sim) return; clearInterval(sim); sim = null; $("road").classList.remove("sim"); $("bSim").classList.remove("on"); $("bSim").textContent = "Simulation";
+      reset(); update({night: 0, a: 0, b: 0, total: 0, pwm: [0, 0, 0], ema: 0, base: 0, cls: "LOW"}); $("ldr").textContent = "–"; pill("Disconnected", "off")
+    }
+    $("bSim").onclick = () => {
+      if (sim) return stopSim();
+      if (port) return;
+      S = {night: true, A: [], B: [], ema: 0, win: 0, tl: Date.now(), exit: -1e9, total: 0}; reset();
+      $("road").classList.add("sim"); $("bSim").classList.add("on"); $("bSim").textContent = "Exit simulation"; pill("Demo mode on", "sim");
+      sim = setInterval(tick, 200); tick();
+    };
+    $("road").onkeydown = e => {if (e.key === "Enter" || e.key === " ") {e.preventDefault(); e.target.dispatchEvent(new MouseEvent("click", {bubbles: true}))} };
+    $("road").onclick = e => {
+      const c = e.target.closest("[data-c]")?.dataset.c, t = Date.now(); if (!sim || c === undefined) return;
+      if (c === "n") {S.night = !S.night; S.A = []; S.B = []; S.win = 0; S.exit = -1e9; S.tl = t}
+      else if (S.night) {
+        flash(+c); log("IR" + (+c + 1) + " car detected");
+        if (c === "0") {push(S.A, t, false); S.win++; S.total++}
+        if (c === "1") {const seen = S.A.length > 0; if (seen) out(S.A, t); else {S.win++; S.total++} push(S.B, t, seen)}
+        if (c === "2" && S.A.length + S.B.length) {S.exit = t; out(S.B.length ? S.B : S.A, t)}
+      }
+      tick();
+    };
+
+    /* Toolbar */
+    $("filters").onclick = e => {const f = e.target.dataset.f; if (!f) return; filter = f;[...$("filters").children].forEach(b => b.classList.toggle("on", b.dataset.f === f)); render()};
+    $("bPause").onclick = () => {paused = !paused; $("bPause").textContent = paused ? "Resume auto-scroll" : "Pause auto-scroll"; $("bPause").classList.toggle("on", paused); render()};
+    $("bClear").onclick = () => {events = []; render()};
+    $("bCopy").onclick = async () => {let ok = true; try {await navigator.clipboard.writeText(shown())} catch (e) {ok = false} $("bCopy").textContent = ok ? "Copied" : "Copy failed"; setTimeout(() => $("bCopy").textContent = "Copy", 1200)};
+  </script>
 </body>
+
 </html>
