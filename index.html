@@ -613,7 +613,9 @@ const T = (x, y, s, c, f) => { ctx.fillStyle = c; ctx.font = f || ("600 12px " +
 // ---------- animated cars ----------
 const fleet = []; let carId = 0;
 const CAR_COLORS = [["#38bdf8","#0284c7","#7dd3fc"],["#f472b6","#be185d","#f9a8d4"],["#a3e635","#4d7c0f","#d9f99d"],["#fb923c","#c2410c","#fdba74"]];
-const gx = () => { const span = W - 120; return [60 + span * .02, 60 + span * .40, 60 + span * .96]; };
+// Real-world layout left-to-right: IR1 -> Pole 1 -> IR2 -> Pole 2 -> IR3 -> Pole 3
+const gx = () => { const span = W - 120; return [60, 60 + span * .36, 60 + span * .72]; };
+const pxPos = () => { const span = W - 120; return [60 + span * .17, 60 + span * .53, 60 + span * .89]; };
 function reconcile(){
   if(!S.night){ fleet.length = 0; return; }
   const xi = gx(), seg = k => fleet.filter(c => c.seg === k).sort((p, q) => q.x - p.x);
@@ -652,8 +654,8 @@ function draw(now){
   sg.addColorStop(0, M("#8fc6ee", "#03060f")); sg.addColorStop(1, M("#e4f1fa", "#18264a"));
   ctx.fillStyle = sg; ctx.fillRect(0, 0, W, hor);
   if(k > .02) for(let i = 0; i < 34; i++){ ctx.fillStyle = `rgba(255,255,255,${k * (.25 + .5 * ((i * 37) % 10) / 10)})`; ctx.fillRect((i * 131) % W, 8 + (i * 53) % (hor * .55), 1.6, 1.6); }
-  const sx = W - 84, sy = 52;
-  if(k < .98){ const a = 1 - k, rg = ctx.createRadialGradient(sx, sy, 6, sx, sy, 60); rg.addColorStop(0, `rgba(255,214,90,${.55 * a})`); rg.addColorStop(1, "rgba(255,214,90,0)"); ctx.fillStyle = rg; ctx.fillRect(sx - 60, sy - 60, 120, 120); ctx.globalAlpha = a; O(sx, sy, 18, 18, "#ffd24a"); ctx.globalAlpha = 1; }
+  const sx = W - 52, sy = 46;
+  if(k < .98){ const a = 1 - k, rg = ctx.createRadialGradient(sx, sy, 6, sx, sy, 52); rg.addColorStop(0, `rgba(255,214,90,${.55 * a})`); rg.addColorStop(1, "rgba(255,214,90,0)"); ctx.fillStyle = rg; ctx.fillRect(sx - 52, sy - 52, 104, 104); ctx.globalAlpha = a; O(sx, sy, 18, 18, "#ffd24a"); ctx.globalAlpha = 1; }
   if(k > .02){ ctx.globalAlpha = k; O(sx, sy, 15, 15, "#e9eff9"); O(sx - 5, sy - 3, 3, 3, "#cfd8e8"); O(sx + 5, sy + 5, 2.4, 2.4, "#cfd8e8"); ctx.globalAlpha = 1; }
   for(let i = 0, x = -10; x < W; i++){
     const bw = 36 + (i * 19) % 34, bh = 28 + (i * 37) % Math.max(40, hor * .5);
@@ -667,9 +669,8 @@ function draw(now){
   const lane = (roadTop + roadBot) / 2;
   for(let x = 18; x < W; x += 44) L(x, lane, x + 22, lane, M("#eef3f8", "#5a667f"), 2);
 
-  const span = W - 120;
-  const xi = [60 + span * .02, 60 + span * .40, 60 + span * .96];
-  const xp = [60 + span * .21, 60 + span * .59, 60 + span * .78];
+  const xi = gx();
+  const xp = pxPos();
   const segDefs = [
     [0, 1, S.a, "A", S.alA, S.hlA],
     [1, 2, S.b, "B", S.alB, S.hlB]
